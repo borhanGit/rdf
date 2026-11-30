@@ -46,31 +46,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Sync files to cPanel via rsync
-        env:
-          SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
-          SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
-          SSH_PORT: ${{ secrets.CPANEL_SSH_PORT || '22' }}
-          DEPLOY_PATH: ${{ secrets.CPANEL_DEPLOY_PATH }}
-        run: |
-          rsync -avz --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='.env' \
-            --exclude='.env.*' \
-            --exclude='.htaccess' \
-            --exclude='.well-known/' \
-            --exclude='node_modules/' \
-            --exclude='storage/' \
-            --exclude='public/storage' \
-            --exclude='tests/' \
-            --exclude='compose.yaml' \
-            --exclude='*.sql' \
-            --exclude='*.zip' \
-            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
-
-      - name: Run post-deploy Artisan commands on cPanel
+      - name: Deploy files to cPanel via tar over SSH
         env:
           SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
@@ -78,11 +54,38 @@ jobs:
           DEPLOY_PATH: ${{ secrets.CPANEL_DEPLOY_PATH }}
           PHP_BIN: ${{ vars.CPANEL_PHP_BIN || 'php' }}
         run: |
+          tar \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./.htaccess' \
+            --exclude='./.well-known' \
+            --exclude='./node_modules' \
+            --exclude='./storage' \
+            --exclude='./public/storage' \
+            --exclude='./tests' \
+            --exclude='./compose.yaml' \
+            --exclude='./*.sql' \
+            --exclude='./*.zip' \
+            -czf /tmp/deploy.tar.gz .
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" bash -s <<EOF
+            set -e
+            mkdir -p "$DEPLOY_PATH"
+            cd "$DEPLOY_PATH"
+            $PHP_BIN artisan down || true
+            rm -rf vendor public/build
+          EOF
+
+          scp -i ~/.ssh/deploy_key -P "$SSH_PORT" /tmp/deploy.tar.gz "$SSH_USER@$SSH_HOST:~/deploy.tar.gz"
+
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" bash -s <<EOF
             set -e
             cd "$DEPLOY_PATH"
+            tar -xzf ~/deploy.tar.gz -C "$DEPLOY_PATH"
+            rm -f ~/deploy.tar.gz
             mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-            $PHP_BIN artisan down || true
             $PHP_BIN artisan migrate --force
             if [ ! -L public/storage ]; then
               $PHP_BIN artisan storage:link || true
