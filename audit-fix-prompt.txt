@@ -1,0 +1,62 @@
+Fix the verified AGENTS.md §10 audit violations in this Laravel single-vendor-shop.
+Scope: issues #1, #3, #4, #5 (money forms only), #6, #8 below. EXCLUDE #2 (Stripe)
+and #7 (fat controllers). QuickSell code is frozen — do not touch it.
+
+OWNER PRE-APPROVAL (§10.2): I confirm making the OrderService ledger hooks (A/B)
+atomic — a ledger failure must FAIL the sale/collection so Available Cash can never
+silently drift. Wrap the whole flow in one DB transaction.
+
+Follow AGENTS.md strictly: smallest clean change, one phase at a time, run the full
+test suite after each phase (use `php artisan test`; if docker is unavailable, stop
+and ask me to run it), and add a regression test for every fix before moving on.
+Do not change the DB schema. Do not touch Stripe/PaymentController.
+
+PHASE 0 — Baseline: run the full suite, report the pass count.
+
+PHASE 1 — Critical money correctness:
+1. app/Http/Controllers/Admin/ReportController.php::payDue (line ~232) duplicates
+   due-collection: it must delegate to OrderService::collectDuePayment() instead of
+   updating paid_amount/due_amount itself. Keep the admin/customer authorization
+   checks; catch InvalidArgumentException from the service and show it as a
+   back()->withErrors(). Add a closed-month guard using
+   MonthlyClosingService::isPeriodLocked(now()) since the money moves today.
+2. Wrap in DB::transaction (§10.3): PurchaseService::createFromItems,
+   PurchaseService::paySupplier (paySupplierAcross should wrap its loop once),
+   OrderService::collectDuePayment.
+Regression tests: payDue now writes an order_payments row + a customer_payment
+ledger row and respects closed months; a ledger failure rolls back the whole
+purchase/collection (no partial rows).
+
+PHASE 2 — Closed-month guard gaps (§10.9), always guard on the PARSED REQUEST DATE,
+never today():
+1. MoneyController::ownerAdd / ownerWithdraw — no guard today; add
+   isPeriodLocked(Carbon::parse($validated['date'] ?? today())).
+2. SupplierController::pay — currently guards today() but passes an arbitrary
+   'date' param; guard the parsed date instead.
+3. OrderController::bulkDelete — no guard; check each order's date with
+   isPeriodLocked and skip closed-month orders, reporting them in the response.
+Regression tests for each (past date in a closed month must be rejected).
+
+PHASE 3 — §10.6 money Form Requests (money endpoints only, nothing else):
+Create and wire in: DuePaymentRequest, OwnerMoneyRequest (shared by add/withdraw),
+SupplierPaymentRequest, ExpenseRequest (store+update), PurchaseStoreRequest.
+Move the existing inline rules verbatim; do not invent new rules.
+
+PHASE 4 — Atomic ledger hooks (pre-approved above):
+Remove the try/catch report() around Hook A in OrderService::createFromCart and
+Hook B in collectDuePayment; ensure each full flow runs inside a single
+DB::transaction so order + ledger commit or roll back together.
+Regression tests: forcing MoneyService::record to throw fails the sale/collection
+and leaves zero partial rows.
+
+PHASE 5 — Medium:
+1. SupplierController::index N+1: replace per-row payableBalance() with one
+   aggregate query (e.g. selectRaw sum of due_amount grouped by supplier_id).
+2. InventoryController::update writes stock_qty / variation qty directly; add
+   OrderService::setStock(Product, float qty, ?ProductStock variation) (absolute
+   set, track_stock respected) and use it from the controller.
+Regression tests: suppliers index still correct totals; setStock clamps at 0 for
+tracked products.
+
+PHASE 6 — Final: full suite green, then report: files changed per phase, tests
+added, and anything you intentionally did NOT touch.

@@ -1,0 +1,292 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\TestSmsRequest;
+use App\Http\Requests\Admin\UpdateBannerRequest;
+use App\Http\Requests\Admin\UpdateBrandingRequest;
+use App\Http\Requests\Admin\UpdateFreeDeliveryRequest;
+use App\Http\Requests\Admin\UpdateHelpSupportRequest;
+use App\Http\Requests\Admin\UpdatePaymentMethodsRequest;
+use App\Http\Requests\Admin\UpdateSmsRequest;
+use App\Http\Requests\Admin\UpdateSocialMediaRequest;
+use App\Http\Requests\Admin\UpdateSslcommerzRequest;
+use App\Http\Requests\Admin\UpdateStarCustomerRequest;
+use App\Http\Requests\Admin\UpdateStripeRequest;
+use App\Http\Requests\Admin\UpdateTodaysDealBannerRequest;
+use App\Models\Setting;
+use App\Services\SettingService;
+use App\Services\SmsService;
+use Illuminate\Support\Facades\Cache;
+use Spatie\Permission\Models\Role;
+
+class SettingController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware(['permission:view_settings'])->only(['index']);
+        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
+    }
+
+    public function clearHomepageCache()
+    {
+        Cache::forget('homepage_v2');
+
+        return back()->with('success', 'Homepage cache cleared.');
+    }
+
+    public function index()
+    {
+        return view('admin.settings.index', [
+            'settings' => [
+                'site_name' => Setting::get('site_name', 'My Store'),
+                'site_tagline' => Setting::get('site_tagline', ''),
+                'store_mission' => Setting::get('store_mission', ''),
+                'store_address' => Setting::get('store_address', ''),
+                'store_phone' => Setting::get('store_phone', ''),
+                'store_email' => Setting::get('store_email', ''),
+                'currency' => Setting::get('currency', 'BDT'),
+                'payment_methods' => Setting::get('payment_methods', 'cod,stripe'),
+                'cod_charge_inside' => Setting::get('cod_charge_inside', 0),
+                'cod_charge_outside' => Setting::get('cod_charge_outside', 0),
+                'stripe_key' => Setting::get('stripe_key', ''),
+                'stripe_secret' => Setting::get('stripe_secret', ''),
+                'sslcommerz_store_id' => Setting::get('sslcommerz_store_id', ''),
+                'sslcommerz_store_passwd' => Setting::get('sslcommerz_store_passwd', ''),
+                'sslcommerz_sandbox' => (string) Setting::get('sslcommerz_sandbox', '1'),
+                'site_logo' => Setting::get('site_logo', ''),
+                'site_icon' => Setting::get('site_icon', ''),
+                'star_customer_enabled' => Setting::get('star_customer_enabled', false),
+                'star_customer_threshold' => Setting::get('star_customer_threshold', 0),
+                'star_customer_discount_type' => Setting::get('star_customer_discount_type', 'percentage'),
+                'star_customer_discount_value' => Setting::get('star_customer_discount_value', 0),
+                'free_delivery_rule1_enabled' => Setting::get('free_delivery_rule1_enabled', false),
+                'free_delivery_min_amount' => Setting::get('free_delivery_min_amount', 0),
+                'free_delivery_rule2_enabled' => Setting::get('free_delivery_rule2_enabled', false),
+                'free_delivery_start_date' => Setting::get('free_delivery_start_date', ''),
+                'free_delivery_end_date' => Setting::get('free_delivery_end_date', ''),
+                'social_facebook' => Setting::get('social_facebook', ''),
+                'social_instagram' => Setting::get('social_instagram', ''),
+                'social_youtube' => Setting::get('social_youtube', ''),
+                'social_tiktok' => Setting::get('social_tiktok', ''),
+                'social_twitter' => Setting::get('social_twitter', ''),
+                'help_faqs' => app(SettingService::class)->getHelpFaqs(),
+                'sms_enabled' => (bool) filter_var(Setting::get('sms_enabled'), FILTER_VALIDATE_BOOLEAN),
+                'sms_first_reminder_days' => (int) Setting::get('sms_first_reminder_days', 7),
+                'sms_repeat_days' => (int) Setting::get('sms_repeat_days', 7),
+                'sms_template' => (string) Setting::get('sms_template', SmsService::DEFAULT_TEMPLATE),
+                'sms_rate_per_sms' => (string) Setting::get('sms_rate_per_sms', ''),
+                'sms_low_balance_alert' => (int) Setting::get('sms_low_balance_alert', 100),
+            ],
+            'banners' => app(SettingService::class)->getBanners(),
+            'todaysDealBanner' => app(SettingService::class)->getTodaysDealBanner(),
+            'roles' => Role::with('permissions')->orderBy('name')->get(),
+            'smsBalance' => app(SmsService::class)->getBalance(),
+            'smsBalanceCheckedAt' => Cache::get('sms.balance_checked_at'),
+            'smsGateway' => app(SmsService::class)->gatewayStatus(),
+        ]);
+    }
+
+    /**
+     * Save the Store Profile / Branding section.
+     */
+    public function updateBranding(UpdateBrandingRequest $request)
+    {
+        app(SettingService::class)->updateBranding(
+            $request->validated(),
+            $request->file('logo'),
+            $request->file('favicon')
+        );
+
+        return redirect()->route('admin.settings.index', ['tab' => 'branding'])
+            ->with('success', 'Store profile saved.');
+    }
+
+    /**
+     * Save the Payment Methods section (COD charges + payment method selection).
+     */
+    public function updatePayments(UpdatePaymentMethodsRequest $request)
+    {
+        app(SettingService::class)->updatePayments($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'payments'])
+            ->with('success', 'Payment methods saved.');
+    }
+
+    /**
+     * Save the Stripe configuration and toggle its availability.
+     */
+    public function updateStripe(UpdateStripeRequest $request)
+    {
+        app(SettingService::class)->updateStripe($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'payments'])
+            ->with('success', 'Stripe configuration saved.');
+    }
+
+    /**
+     * Save the SSLCommerz configuration and toggle its availability.
+     */
+    public function updateSslcommerz(UpdateSslcommerzRequest $request)
+    {
+        app(SettingService::class)->updateSslcommerz($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'payments'])
+            ->with('success', 'SSLCommerz configuration saved.');
+    }
+
+    /**
+     * Save the Free Delivery settings.
+     */
+    public function updateFreeDelivery(UpdateFreeDeliveryRequest $request)
+    {
+        app(SettingService::class)->updateFreeDelivery($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'payments'])
+            ->with('success', 'Free delivery settings saved.');
+    }
+
+    /**
+     * Save the Help & Support FAQ list.
+     */
+    public function updateHelpFaqs(UpdateHelpSupportRequest $request)
+    {
+        app(SettingService::class)->updateHelpFaqs($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'help'])
+            ->with('success', 'Help & Support content saved.');
+    }
+
+    /**
+     * Save Social Media links.
+     */
+    public function updateSocialMedia(UpdateSocialMediaRequest $request)
+    {
+        app(SettingService::class)->updateSocialMedia($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Social media links saved.');
+    }
+
+    /**
+     * Save the Star Customer rewards section.
+     */
+    public function updateStarCustomer(UpdateStarCustomerRequest $request)
+    {
+        app(SettingService::class)->updateStarCustomer($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'star'])
+            ->with('success', 'Star customer rewards saved.');
+    }
+
+    /**
+     * Create a new homepage banner.
+     */
+    public function storeBanner(UpdateBannerRequest $request)
+    {
+        app(SettingService::class)->createBanner($request->validated(), $request->file('image'));
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Banner added.');
+    }
+
+    /**
+     * Update an existing homepage banner.
+     */
+    public function updateBanner(UpdateBannerRequest $request, string $banner)
+    {
+        app(SettingService::class)->updateBanner($banner, $request->validated(), $request->file('image'));
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Banner updated.');
+    }
+
+    /**
+     * Delete a homepage banner.
+     */
+    public function deleteBanner(string $banner)
+    {
+        app(SettingService::class)->deleteBanner($banner);
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Banner removed.');
+    }
+
+    /**
+     * Create or replace the single "Today's Deal" banner.
+     */
+    public function updateTodaysDealBanner(UpdateTodaysDealBannerRequest $request)
+    {
+        app(SettingService::class)->updateTodaysDealBanner($request->validated(), $request->file('image'));
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Today\'s Deal banner saved.');
+    }
+
+    /**
+     * Remove the single "Today's Deal" banner.
+     */
+    public function deleteTodaysDealBanner()
+    {
+        app(SettingService::class)->deleteTodaysDealBanner();
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Today\'s Deal banner removed.');
+    }
+
+    /**
+     * Save the SMS due-reminder tab.
+     */
+    public function updateSms(UpdateSmsRequest $request)
+    {
+        app(SettingService::class)->updateSms($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+            ->with('success', 'SMS reminder settings saved.');
+    }
+
+    /**
+     * Send one test SMS (super-admin only, throttled on the route).
+     */
+    public function testSms(TestSmsRequest $request)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $sms = app(SmsService::class);
+        $phone = $sms->normalizePhone($request->input('phone'));
+
+        if ($phone === null) {
+            return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+                ->withErrors(['sms_test' => 'Enter a valid Bangladeshi number, e.g. 01712345678.']);
+        }
+
+        $result = $sms->send($phone, 'Test SMS from '.(string) Setting::get('site_name', config('app.name')).'.');
+
+        if (! $result['success']) {
+            return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+                ->withErrors(['sms_test' => 'Test SMS failed: '.($result['error'] ?? 'gateway rejected it.')]);
+        }
+
+        return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+            ->with('success', 'Test SMS sent to '.$phone.'.');
+    }
+
+    /**
+     * Clear the cached balance and check it again.
+     */
+    public function refreshSmsBalance()
+    {
+        $sms = app(SmsService::class);
+        $sms->refreshBalance();
+        $balance = $sms->getBalance();
+
+        if ($balance['balance'] === null && ! $balance['test_mode']) {
+            return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+                ->withErrors(['sms_balance' => 'Could not check balance.']);
+        }
+
+        return redirect()->route('admin.settings.index', ['tab' => 'sms'])
+            ->with('success', 'Balance refreshed.');
+    }
+}
