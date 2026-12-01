@@ -866,6 +866,108 @@
                         </div>
                     </div>
                 </form>
+
+                {{-- Frontend Colors --}}
+                <form method="POST" action="{{ route('admin.settings.theme-colors.update') }}"
+                    x-data="{
+                        bgColor: '{{ old('frontend_bg_color', $settings['frontend_bg_color']) }}',
+                        textColor: '{{ old('frontend_text_color', $settings['frontend_text_color']) }}',
+                        topbarBg: '{{ old('topbar_bg_color', $settings['topbar_bg_color']) }}',
+                        topbarText: '{{ old('topbar_text_color', $settings['topbar_text_color']) }}',
+                        navbarBg: '{{ old('navbar_bg_color', $settings['navbar_bg_color']) }}',
+                        navbarText: '{{ old('navbar_text_color', $settings['navbar_text_color']) }}',
+                        footerBg: '{{ old('footer_bg_color', $settings['footer_bg_color']) }}',
+                        footerText: '{{ old('footer_text_color', $settings['footer_text_color']) }}',
+                        resetAll() {
+                            this.bgColor = '#fbf7f0';
+                            this.textColor = '#0f3329';
+                            this.topbarBg = '#0f3329';
+                            this.topbarText = '#dcebe4';
+                            this.navbarBg = '#0b2620';
+                            this.navbarText = '#ffffff';
+                            this.footerBg = '#0b2620';
+                            this.footerText = '#dcebe4';
+                        }
+                    }">
+                    @csrf
+                    <div class="bg-white dark:bg-[#1C2434] rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                                </span>
+                                Frontend Colors
+                            </h3>
+                            <button type="button" @click="resetAll()"
+                                class="text-xs font-semibold text-slate-500 hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-400 transition">
+                                Reset to Default
+                            </button>
+                        </div>
+
+                        <div class="space-y-6">
+                            @php
+                                $colorGroups = [
+                                    ['title' => 'Page Body', 'bgName' => 'frontend_bg_color', 'bgModel' => 'bgColor', 'textName' => 'frontend_text_color', 'textModel' => 'textColor'],
+                                    ['title' => 'Top Bar', 'bgName' => 'topbar_bg_color', 'bgModel' => 'topbarBg', 'textName' => 'topbar_text_color', 'textModel' => 'topbarText'],
+                                    ['title' => 'Navigation Bar', 'bgName' => 'navbar_bg_color', 'bgModel' => 'navbarBg', 'textName' => 'navbar_text_color', 'textModel' => 'navbarText'],
+                                    ['title' => 'Footer', 'bgName' => 'footer_bg_color', 'bgModel' => 'footerBg', 'textName' => 'footer_text_color', 'textModel' => 'footerText'],
+                                ];
+                            @endphp
+
+                            @foreach ($colorGroups as $group)
+                                <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-800/20">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">{{ $group['title'] }}</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Background Color</label>
+                                            <div class="flex items-center gap-3">
+                                                <input type="color" x-model="{{ $group['bgModel'] }}"
+                                                    class="h-10 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent cursor-pointer p-1">
+                                                <input type="text" name="{{ $group['bgName'] }}" x-model="{{ $group['bgModel'] }}" maxlength="7"
+                                                    class="flex-1 px-3.5 py-2 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                            </div>
+                                            @error($group['bgName'])<p class="mt-1 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Text Color</label>
+                                            <div class="flex items-center gap-3">
+                                                <input type="color" x-model="{{ $group['textModel'] }}"
+                                                    class="h-10 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent cursor-pointer p-1">
+                                                <input type="text" name="{{ $group['textName'] }}" x-model="{{ $group['textModel'] }}" maxlength="7"
+                                                    class="flex-1 px-3.5 py-2 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                            </div>
+                                            @error($group['textName'])<p class="mt-1 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- Live Preview --}}
+                        <div class="mt-5 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden text-xs">
+                            <div class="px-4 py-2 font-medium flex justify-between" :style="`background-color: ${topbarBg}; color: ${topbarText};`">
+                                <span>Top Bar Preview</span>
+                                <span>My Account</span>
+                            </div>
+                            <div class="px-4 py-2.5 font-semibold flex gap-4" :style="`background-color: ${navbarBg}; color: ${navbarText};`">
+                                <span>Home</span>
+                                <span>All Products</span>
+                                <span>Categories</span>
+                            </div>
+                            <div class="px-4 py-4" :style="`background-color: ${bgColor}; color: ${textColor};`">
+                                <p class="font-bold text-sm">{{ $settings['site_name'] ?: 'My Store' }} — Body Preview</p>
+                                <p class="opacity-85 mt-0.5">Storefront background and text color preview.</p>
+                            </div>
+                            <div class="px-4 py-3 font-medium" :style="`background-color: ${footerBg}; color: ${footerText};`">
+                                Footer Preview — &copy; {{ date('Y') }} {{ $settings['site_name'] ?: 'My Store' }}
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex justify-end">
+                            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 transition-all">Save Colors</button>
+                        </div>
+                    </div>
+                </form>
                 @endcan
 
             </div>

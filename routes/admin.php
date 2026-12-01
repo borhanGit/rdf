@@ -138,6 +138,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/settings/todays-deal', [SettingController::class, 'updateTodaysDealBanner'])->name('settings.todays-deal.update');
     Route::delete('/settings/todays-deal', [SettingController::class, 'deleteTodaysDealBanner'])->name('settings.todays-deal.destroy');
     Route::post('/settings/social-media', [SettingController::class, 'updateSocialMedia'])->name('settings.social-media.update');
+    Route::post('/settings/theme-colors', [SettingController::class, 'updateThemeColors'])->name('settings.theme-colors.update');
     Route::post('/settings/help-faq', [SettingController::class, 'updateHelpFaqs'])->name('settings.help-faq.update');
     Route::post('/settings/clear-homepage-cache', [SettingController::class, 'clearHomepageCache'])->name('settings.clear-homepage-cache');
 

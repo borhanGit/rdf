@@ -45,7 +45,7 @@
     }
 </style>
 
-<footer class="bg-primary-900 text-primary-100 mt-16">
+<footer class="mt-16" style="background-color: {{ setting('footer_bg_color', '#0b2620') }}; color: {{ setting('footer_text_color', '#dcebe4') }};">
     <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
 
         {{-- Responsive grid: 1 col (mobile) → 2 cols (tablet) → 4 cols (laptop/desktop) --}}
@@ -59,7 +59,7 @@
                     @else
                         <span class="w-9 h-9 shrink-0 rounded-lg brand-gradient text-white flex items-center justify-center font-extrabold text-lg">S</span>
                     @endif
-                    <span class="text-xl font-bold text-white break-words">{{ setting('site_name', 'My Store') }}</span>
+                    <span class="text-xl font-bold break-words">{{ setting('site_name', 'My Store') }}</span>
                 </div>
 
                 @if (setting('site_tagline'))
@@ -85,36 +85,36 @@
 
             {{-- Col 2: Shop --}}
             <div class="min-w-0">
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Shop</h4>
-                <ul class="space-y-2.5 text-sm">
-                    <li><a href="{{ route('shop.index') }}" class="hover:text-white transition-colors">All Products</a></li>
+                <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Shop</h4>
+                <ul class="space-y-2.5 text-sm opacity-90">
+                    <li><a href="{{ route('shop.index') }}" class="hover:opacity-100 transition-opacity">All Products</a></li>
                     @foreach ($footerCategories as $category)
-                        <li><a href="{{ route('category.show', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->name }}</a></li>
+                        <li><a href="{{ route('category.show', $category->slug) }}" class="hover:opacity-100 transition-opacity">{{ $category->name }}</a></li>
                     @endforeach
                 </ul>
             </div>
 
             {{-- Col 3: Account --}}
             <div class="min-w-0">
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Account</h4>
-                <ul class="space-y-2.5 text-sm">
+                <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Account</h4>
+                <ul class="space-y-2.5 text-sm opacity-90">
                     @auth
-                        <li><a href="{{ route('account.dashboard') }}" class="hover:text-white transition-colors">My Account</a></li>
+                        <li><a href="{{ route('account.dashboard') }}" class="hover:opacity-100 transition-opacity">My Account</a></li>
                     @else
-                        <li><a href="{{ route('login') }}" class="hover:text-white transition-colors">Sign In</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-white transition-colors">Register</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:opacity-100 transition-opacity">Sign In</a></li>
+                        <li><a href="{{ route('register') }}" class="hover:opacity-100 transition-opacity">Register</a></li>
                     @endauth
-                    <li><a href="{{ route('cart.index') }}" class="hover:text-white transition-colors">Cart</a></li>
-                    <li><a href="{{ route('pages.help-support') }}" class="hover:text-white transition-colors">Help &amp; Support</a></li>
+                    <li><a href="{{ route('cart.index') }}" class="hover:opacity-100 transition-opacity">Cart</a></li>
+                    <li><a href="{{ route('pages.help-support') }}" class="hover:opacity-100 transition-opacity">Help &amp; Support</a></li>
                 </ul>
             </div>
 
             {{-- Col 4: Stay Connected --}}
             <div class="min-w-0 footer-wide">
-                <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Stay Connected</h4>
-                <address class="not-italic text-sm text-primary-200 leading-relaxed space-y-3">
+                <h4 class="font-semibold mb-4 text-sm uppercase tracking-wider">Stay Connected</h4>
+                <address class="not-italic text-sm opacity-90 leading-relaxed space-y-3">
                     @if (setting('store_name'))
-                        <p class="font-medium text-white">{{ setting('store_name') }}</p>
+                        <p class="font-medium">{{ setting('store_name') }}</p>
                     @endif
                     @if (setting('store_address'))
                         <p>{{ setting('store_address') }}</p>
@@ -137,7 +137,7 @@
         </div>
 
         {{-- Bottom bar --}}
-        <div class="border-t border-primary-800 mt-10 lg:mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-primary-300 text-center sm:text-left">
+        <div class="border-t border-white/10 mt-10 lg:mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs opacity-75 text-center sm:text-left">
             <p>&copy; {{ date('Y') }} {{ setting('site_name', 'My Store') }}. All rights reserved.</p>
             <div class="flex flex-wrap justify-center gap-5">
                 <span>Terms</span>

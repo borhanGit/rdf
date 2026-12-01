@@ -6,7 +6,7 @@
 @endphp
 
 <!-- Top Bar -->
-<div class="bg-primary-800 text-primary-100 text-[12px]">
+<div class="text-[12px]" style="background-color: {{ setting('topbar_bg_color', '#0f3329') }}; color: {{ setting('topbar_text_color', '#dcebe4') }};">
     <div class="max-w-[1800px] mx-auto px-4 py-2 flex items-center justify-between gap-2">
         @if (isset($freeDeliveryMessage) && $freeDeliveryMessage)
         <p class="hidden sm:flex items-center gap-2">
@@ -155,16 +155,16 @@
     </div>
 
     <!-- Desktop Navigation Bar -->
-    <nav class="bg-primary-900 hidden lg:block border-t border-primary-800">
+    <nav class="hidden lg:block border-t border-black/10" style="background-color: {{ setting('navbar_bg_color', '#0b2620') }}; color: {{ setting('navbar_text_color', '#ffffff') }};">
         <div class="max-w-[1800px] mx-auto px-4">
             <div class="flex items-center gap-1 overflow-x-auto">
-                <a href="{{ route('home') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap text-white hover:text-orange-400 {{ request()->routeIs('home') ? 'text-orange-400 bg-primary-800' : '' }}">Home</a>
-                <a href="{{ route('shop.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap text-white hover:text-orange-400 {{ request()->routeIs('shop.index') ? 'text-orange-400 bg-primary-800' : '' }}">All Products</a>
+                <a href="{{ route('home') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('home') ? 'text-orange-400 bg-black/15' : '' }}">Home</a>
+                <a href="{{ route('shop.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('shop.index') ? 'text-orange-400 bg-black/15' : '' }}">All Products</a>
                 @foreach ($navCategories as $category)
-                    <a href="{{ route('category.show', $category->slug) }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap text-white hover:text-orange-400 {{ request()->routeIs('category.show') ? 'text-orange-400 bg-primary-800' : '' }}">{{ $category->name }}</a>
+                    <a href="{{ route('category.show', $category->slug) }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('category.show') ? 'text-orange-400 bg-black/15' : '' }}">{{ $category->name }}</a>
                 @endforeach
                 @if ($navCategories->isEmpty())
-                    <a href="{{ route('admin.categories.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap text-white hover:text-orange-400">Add Categories</a>
+                    <a href="{{ route('admin.categories.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400">Add Categories</a>
                 @endif
             </div>
         </div>

@@ -13,8 +13,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @php
+        $frontendBgColor = setting('frontend_bg_color', '#fbf7f0');
+        $frontendTextColor = setting('frontend_text_color', '#0f3329');
+    @endphp
+    <style>
+        :root {
+            --color-surface: {{ $frontendBgColor }};
+            --color-charcoal: {{ $frontendTextColor }};
+        }
+    </style>
 </head>
-<body class="bg-surface text-charcoal antialiased">
+<body class="bg-surface text-charcoal antialiased" style="background-color: {{ $frontendBgColor }}; color: {{ $frontendTextColor }};">
     <div class="min-h-screen flex flex-col">
         @include('partials.header')
 

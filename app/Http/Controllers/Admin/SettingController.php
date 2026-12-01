@@ -14,6 +14,7 @@ use App\Http\Requests\Admin\UpdateSocialMediaRequest;
 use App\Http\Requests\Admin\UpdateSslcommerzRequest;
 use App\Http\Requests\Admin\UpdateStarCustomerRequest;
 use App\Http\Requests\Admin\UpdateStripeRequest;
+use App\Http\Requests\Admin\UpdateThemeColorsRequest;
 use App\Http\Requests\Admin\UpdateTodaysDealBannerRequest;
 use App\Models\Setting;
 use App\Services\SettingService;
@@ -26,7 +27,7 @@ class SettingController extends Controller
     public function __construct()
     {
         $this->middleware(['permission:view_settings'])->only(['index']);
-        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
+        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
     }
 
     public function clearHomepageCache()
@@ -71,6 +72,14 @@ class SettingController extends Controller
                 'social_youtube' => Setting::get('social_youtube', ''),
                 'social_tiktok' => Setting::get('social_tiktok', ''),
                 'social_twitter' => Setting::get('social_twitter', ''),
+                'frontend_bg_color' => Setting::get('frontend_bg_color', '#fbf7f0'),
+                'frontend_text_color' => Setting::get('frontend_text_color', '#0f3329'),
+                'topbar_bg_color' => Setting::get('topbar_bg_color', '#0f3329'),
+                'topbar_text_color' => Setting::get('topbar_text_color', '#dcebe4'),
+                'navbar_bg_color' => Setting::get('navbar_bg_color', '#0b2620'),
+                'navbar_text_color' => Setting::get('navbar_text_color', '#ffffff'),
+                'footer_bg_color' => Setting::get('footer_bg_color', '#0b2620'),
+                'footer_text_color' => Setting::get('footer_text_color', '#dcebe4'),
                 'help_faqs' => app(SettingService::class)->getHelpFaqs(),
                 'sms_enabled' => (bool) filter_var(Setting::get('sms_enabled'), FILTER_VALIDATE_BOOLEAN),
                 'sms_first_reminder_days' => (int) Setting::get('sms_first_reminder_days', 7),
@@ -288,5 +297,18 @@ class SettingController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'sms'])
             ->with('success', 'Balance refreshed.');
+    }
+
+    /**
+     * Save the Frontend Appearance (background & text colors) section.
+     */
+    public function updateThemeColors(UpdateThemeColorsRequest $request)
+    {
+        foreach ($request->validated() as $key => $value) {
+            Setting::set($key, $value);
+        }
+
+        return redirect()->route('admin.settings.index', ['tab' => 'slider'])
+            ->with('success', 'Frontend colors saved.');
     }
 }
