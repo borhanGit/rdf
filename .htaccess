@@ -4,6 +4,9 @@
     # Block access to sensitive dotfiles (.env, .git, .htaccess, etc.)
     RewriteRule ^\. - [F,L]
 
+    # Forward public storage requests (/storage/...) to public/storage/... before blocking internal storage/
+    RewriteRule ^storage/(.+)$ public/storage/$1 [L]
+
     # Block access to internal Laravel directories and files if hosted in public_html
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
     RewriteRule ^(artisan|composer\.json|composer\.lock|package\.json|package-lock\.json|phpunit\.xml|docker-compose\.yml|vite\.config\.js)$ - [F,L]
