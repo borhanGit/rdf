@@ -374,6 +374,23 @@ class SettingService
         Setting::set('todays_deal_banner', '');
     }
 
+    /**
+     * Persist the Chat (WhatsApp & Facebook Messenger) settings.
+     */
+    public function updateChat(array $data): void
+    {
+        Setting::set('whatsapp_chat_enabled', ! empty($data['whatsapp_chat_enabled']) ? '1' : '0');
+        Setting::set('whatsapp_number', trim((string) ($data['whatsapp_number'] ?? '')));
+        Setting::set('whatsapp_message', trim((string) ($data['whatsapp_message'] ?? '')));
+
+        $messenger = trim((string) ($data['messenger_username'] ?? ''));
+        $messenger = preg_replace('#^https?://(www\.)?(m\.me|facebook\.com)/#i', '', $messenger);
+        $messenger = trim((string) $messenger, '/');
+
+        Setting::set('messenger_chat_enabled', ! empty($data['messenger_chat_enabled']) ? '1' : '0');
+        Setting::set('messenger_username', $messenger);
+    }
+
     protected function storeUploadedSetting(string $key, UploadedFile $file, string $dir): string
     {
         $path = $file->store($dir, 'public');

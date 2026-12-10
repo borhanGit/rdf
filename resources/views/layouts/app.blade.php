@@ -35,6 +35,8 @@
         @include('partials.footer')
     </div>
 
+    @include('partials.chat-widget')
+
     <script>
         window.SVS = {
             csrf: '{{ csrf_token() }}',

@@ -57,9 +57,9 @@
                     @if (setting('site_logo'))
                         <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="{{ setting('site_name', 'My Store') }}" class="h-9 w-auto object-contain shrink-0">
                     @else
-                        <span class="w-9 h-9 shrink-0 rounded-lg brand-gradient text-white flex items-center justify-center font-extrabold text-lg">S</span>
+                        <span class="w-9 h-9 shrink-0 rounded-lg brand-gradient text-white flex items-center justify-center font-extrabold text-lg">{{ substr(setting('site_name', 'My Store'), 0, 1) }}</span>
+                        <span class="text-xl font-bold break-words">{{ setting('site_name', 'My Store') }}</span>
                     @endif
-                    <span class="text-xl font-bold break-words">{{ setting('site_name', 'My Store') }}</span>
                 </div>
 
                 @if (setting('site_tagline'))

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TestSmsRequest;
 use App\Http\Requests\Admin\UpdateBannerRequest;
 use App\Http\Requests\Admin\UpdateBrandingRequest;
+use App\Http\Requests\Admin\UpdateChatRequest;
 use App\Http\Requests\Admin\UpdateFreeDeliveryRequest;
 use App\Http\Requests\Admin\UpdateHelpSupportRequest;
 use App\Http\Requests\Admin\UpdatePaymentMethodsRequest;
@@ -27,7 +28,7 @@ class SettingController extends Controller
     public function __construct()
     {
         $this->middleware(['permission:view_settings'])->only(['index']);
-        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
+        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateChat', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
     }
 
     public function clearHomepageCache()
@@ -80,6 +81,11 @@ class SettingController extends Controller
                 'navbar_text_color' => Setting::get('navbar_text_color', '#ffffff'),
                 'footer_bg_color' => Setting::get('footer_bg_color', '#0b2620'),
                 'footer_text_color' => Setting::get('footer_text_color', '#dcebe4'),
+                'whatsapp_chat_enabled' => (bool) filter_var(Setting::get('whatsapp_chat_enabled', false), FILTER_VALIDATE_BOOLEAN),
+                'whatsapp_number' => Setting::get('whatsapp_number', ''),
+                'whatsapp_message' => Setting::get('whatsapp_message', ''),
+                'messenger_chat_enabled' => (bool) filter_var(Setting::get('messenger_chat_enabled', false), FILTER_VALIDATE_BOOLEAN),
+                'messenger_username' => Setting::get('messenger_username', ''),
                 'help_faqs' => app(SettingService::class)->getHelpFaqs(),
                 'sms_enabled' => (bool) filter_var(Setting::get('sms_enabled'), FILTER_VALIDATE_BOOLEAN),
                 'sms_first_reminder_days' => (int) Setting::get('sms_first_reminder_days', 7),
@@ -310,5 +316,16 @@ class SettingController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'slider'])
             ->with('success', 'Frontend colors saved.');
+    }
+
+    /**
+     * Save the Chat (WhatsApp & Messenger) settings.
+     */
+    public function updateChat(UpdateChatRequest $request)
+    {
+        app(SettingService::class)->updateChat($request->validated());
+
+        return redirect()->route('admin.settings.index', ['tab' => 'chat'])
+            ->with('success', 'Chat settings saved.');
     }
 }

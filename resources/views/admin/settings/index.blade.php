@@ -40,6 +40,7 @@
                             'star' => ['label' => 'Star Customer', 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
                             'sms' => ['label' => 'SMS Reminders', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
                             'slider' => ['label' => 'Homepage', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                            'chat' => ['label' => 'Chat', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
                             'help' => ['label' => 'Help & Support', 'icon' => 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
                         ];
 
@@ -971,6 +972,88 @@
                 @endcan
 
             </div>
+
+            {{-- Chat (WhatsApp & Facebook Messenger) --}}
+            @can('update_settings')
+            <form x-show="activeTab === 'chat'" x-cloak method="POST" action="{{ route('admin.settings.chat.update') }}"
+                x-data="{
+                    waEnabled: {{ old('whatsapp_chat_enabled', $settings['whatsapp_chat_enabled']) ? 'true' : 'false' }},
+                    msngrEnabled: {{ old('messenger_chat_enabled', $settings['messenger_chat_enabled']) ? 'true' : 'false' }}
+                }" class="space-y-6">
+                @csrf
+
+                {{-- WhatsApp Chat --}}
+                <div class="bg-white dark:bg-[#1C2434] rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 p-6">
+                    <div class="flex items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375h.594c.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.141.172-.313.391-.438.516-.141.141-.297.297-.125.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.141.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.484.219.563.344.078.125.078.734-.172 1.438z"/></svg>
+                            </span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 dark:text-white">WhatsApp Chat</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Show a floating WhatsApp button on your storefront.</p>
+                            </div>
+                        </div>
+
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="hidden" name="whatsapp_chat_enabled" value="0">
+                            <input type="checkbox" name="whatsapp_chat_enabled" value="1" x-model="waEnabled" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-500/30 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" x-show="waEnabled" x-cloak>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">WhatsApp Number</label>
+                            <input type="text" name="whatsapp_number" value="{{ old('whatsapp_number', $settings['whatsapp_number']) }}" maxlength="30" placeholder="01712345678 or +8801712345678"
+                                class="w-full px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                            @error('whatsapp_number')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                            <p class="text-[11px] text-slate-400 mt-1">Bangladeshi numbers like 017XXXXXXXX automatically get +88.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Default Greeting Message (Optional)</label>
+                            <input type="text" name="whatsapp_message" value="{{ old('whatsapp_message', $settings['whatsapp_message']) }}" maxlength="255" placeholder="Hello, I would like to know more about your products."
+                                class="w-full px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                            @error('whatsapp_message')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Facebook Messenger Chat --}}
+                <div class="bg-white dark:bg-[#1C2434] rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 p-6">
+                    <div class="flex items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.912 1.454 5.512 3.727 7.211V22l3.405-1.869c.909.252 1.872.387 2.868.387 5.523 0 10-4.145 10-9.26C22 6.145 17.523 2 12 2zm1.003 12.466l-2.548-2.718-4.97 2.718 5.467-5.802 2.61 2.718 4.908-2.718-5.467 5.802z"/></svg>
+                            </span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 dark:text-white">Facebook Messenger</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Let customers message your Facebook Page via m.me.</p>
+                            </div>
+                        </div>
+
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="hidden" name="messenger_chat_enabled" value="0">
+                            <input type="checkbox" name="messenger_chat_enabled" value="1" x-model="msngrEnabled" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500/30 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div x-show="msngrEnabled" x-cloak>
+                        <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Facebook Page Username or ID</label>
+                        <input type="text" name="messenger_username" value="{{ old('messenger_username', $settings['messenger_username']) }}" maxlength="150" placeholder="reliancedoorfurniture (or https://m.me/reliancedoorfurniture)"
+                            class="w-full px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                        @error('messenger_username')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                        <p class="text-[11px] text-slate-400 mt-1">Opens https://m.me/your-page-username when customers click the Messenger button.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 transition-all">Save Chat Settings</button>
+                </div>
+            </form>
+            @endcan
 
             {{-- Help & Support --}}
             @can('update_settings')
