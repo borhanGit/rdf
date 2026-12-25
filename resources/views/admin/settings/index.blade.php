@@ -879,6 +879,10 @@
                         navbarText: '{{ old('navbar_text_color', $settings['navbar_text_color']) }}',
                         footerBg: '{{ old('footer_bg_color', $settings['footer_bg_color']) }}',
                         footerText: '{{ old('footer_text_color', $settings['footer_text_color']) }}',
+                        primaryBrand: '{{ old('primary_brand_color', $settings['primary_brand_color']) }}',
+                        buttonHover: '{{ old('button_hover_color', $settings['button_hover_color']) }}',
+                        secondaryCardBg: '{{ old('secondary_card_bg', $settings['secondary_card_bg']) }}',
+                        previewHover: false,
                         resetAll() {
                             this.bgColor = '#fbf7f0';
                             this.textColor = '#0f3329';
@@ -888,6 +892,9 @@
                             this.navbarText = '#ffffff';
                             this.footerBg = '#0b2620';
                             this.footerText = '#dcebe4';
+                            this.primaryBrand = '#E60000';
+                            this.buttonHover = '#B80000';
+                            this.secondaryCardBg = '#F2EFE9';
                         }
                     }">
                     @csrf
@@ -942,6 +949,43 @@
                                     </div>
                                 </div>
                             @endforeach
+
+                            {{-- Brand, Button Hover & Card Background --}}
+                            <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-800/20">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">Brand, Buttons &amp; Cards</p>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Primary Brand / Accent Color</label>
+                                        <div class="flex items-center gap-3">
+                                            <input type="color" x-model="primaryBrand"
+                                                class="h-10 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent cursor-pointer p-1">
+                                            <input type="text" name="primary_brand_color" x-model="primaryBrand" maxlength="7" placeholder="#E60000"
+                                                class="flex-1 min-w-0 px-3.5 py-2 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                        </div>
+                                        @error('primary_brand_color')<p class="mt-1 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Button Hover Color</label>
+                                        <div class="flex items-center gap-3">
+                                            <input type="color" x-model="buttonHover"
+                                                class="h-10 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent cursor-pointer p-1">
+                                            <input type="text" name="button_hover_color" x-model="buttonHover" maxlength="7" placeholder="#B80000"
+                                                class="flex-1 min-w-0 px-3.5 py-2 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                        </div>
+                                        @error('button_hover_color')<p class="mt-1 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Secondary / Card Background</label>
+                                        <div class="flex items-center gap-3">
+                                            <input type="color" x-model="secondaryCardBg"
+                                                class="h-10 w-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent cursor-pointer p-1">
+                                            <input type="text" name="secondary_card_bg" x-model="secondaryCardBg" maxlength="7" placeholder="#F2EFE9"
+                                                class="flex-1 min-w-0 px-3.5 py-2 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                        </div>
+                                        @error('secondary_card_bg')<p class="mt-1 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Live Preview --}}
@@ -955,9 +999,21 @@
                                 <span>All Products</span>
                                 <span>Categories</span>
                             </div>
-                            <div class="px-4 py-4" :style="`background-color: ${bgColor}; color: ${textColor};`">
-                                <p class="font-bold text-sm">{{ $settings['site_name'] ?: 'My Store' }} — Body Preview</p>
-                                <p class="opacity-85 mt-0.5">Storefront background and text color preview.</p>
+                            <div class="px-4 py-4 flex flex-wrap items-center justify-between gap-4" :style="`background-color: ${bgColor}; color: ${textColor};`">
+                                <div>
+                                    <p class="font-bold text-sm">{{ $settings['site_name'] ?: 'My Store' }} — Body Preview</p>
+                                    <p class="opacity-85 mt-0.5">Storefront background and text color preview.</p>
+                                </div>
+                                <div class="p-3 rounded-xl flex items-center gap-3 shadow-sm" :style="`background-color: ${secondaryCardBg};`">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" :style="`background-color: ${primaryBrand};`">20% OFF</span>
+                                    <span class="font-semibold">Sample Card</span>
+                                    <button type="button"
+                                        @mouseenter="previewHover = true" @mouseleave="previewHover = false"
+                                        :style="`background-color: ${previewHover ? buttonHover : primaryBrand};`"
+                                        class="px-3 py-1.5 rounded-lg text-white font-semibold transition-colors">
+                                        Add to Cart
+                                    </button>
+                                </div>
                             </div>
                             <div class="px-4 py-3 font-medium" :style="`background-color: ${footerBg}; color: ${footerText};`">
                                 Footer Preview — &copy; {{ date('Y') }} {{ $settings['site_name'] ?: 'My Store' }}

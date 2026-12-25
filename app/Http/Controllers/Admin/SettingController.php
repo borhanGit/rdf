@@ -81,6 +81,9 @@ class SettingController extends Controller
                 'navbar_text_color' => Setting::get('navbar_text_color', '#ffffff'),
                 'footer_bg_color' => Setting::get('footer_bg_color', '#0b2620'),
                 'footer_text_color' => Setting::get('footer_text_color', '#dcebe4'),
+                'primary_brand_color' => Setting::get('primary_brand_color', '#E60000'),
+                'button_hover_color' => Setting::get('button_hover_color', '#B80000'),
+                'secondary_card_bg' => Setting::get('secondary_card_bg', '#F2EFE9'),
                 'whatsapp_chat_enabled' => (bool) filter_var(Setting::get('whatsapp_chat_enabled', false), FILTER_VALIDATE_BOOLEAN),
                 'whatsapp_number' => Setting::get('whatsapp_number', ''),
                 'whatsapp_message' => Setting::get('whatsapp_message', ''),
@@ -313,6 +316,8 @@ class SettingController extends Controller
         foreach ($request->validated() as $key => $value) {
             Setting::set($key, $value);
         }
+
+        Cache::forget('homepage_v2');
 
         return redirect()->route('admin.settings.index', ['tab' => 'slider'])
             ->with('success', 'Frontend colors saved.');

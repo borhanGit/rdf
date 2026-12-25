@@ -64,7 +64,7 @@
                             <span class="font-bold" id="cart-total">{{ format_price($subtotal) }}</span>
                         </div>
                     </div>
-                    <a href="{{ route('checkout.index') }}" class="block w-full brand-gradient text-white text-center rounded-xl py-3 font-bold hover:opacity-90">
+                    <a href="{{ route('checkout.index') }}" class="btn-brand block w-full text-center rounded-xl py-3 font-bold">
                         Proceed to Checkout
                     </a>
                     <a href="{{ route('shop.index') }}" class="block w-full text-center text-sm text-neutral-600 mt-3 hover:underline">Continue Shopping</a>

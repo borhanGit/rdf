@@ -60,7 +60,7 @@
                 <form action="{{ route('shop.index') }}" method="GET" class="flex w-full rounded-lg border border-neutral-300 overflow-hidden focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition bg-white">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Search products, categories..."
                         class="flex-1 px-5 py-2.5 text-sm focus:outline-none bg-transparent">
-                    <button class="bg-primary-600 text-white px-6 py-2.5 text-sm font-medium hover:bg-primary-700 transition flex items-center gap-2">
+                    <button class="btn-brand px-6 py-2.5 text-sm font-medium transition flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                         </svg>
@@ -86,7 +86,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 lg:w-6 lg:h-6 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
                     </svg>
-                    <span id="wishlist-count" class="absolute -top-0.5 -right-0.5 bg-primary-600 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center {{ $wishlistCount > 0 ? '' : 'hidden' }}">{{ $wishlistCount }}</span>
+                    <span id="wishlist-count" class="badge-brand absolute -top-0.5 -right-0.5 text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center {{ $wishlistCount > 0 ? '' : 'hidden' }}">{{ $wishlistCount }}</span>
                 </a>
 
                 <!-- Cart -->
@@ -94,7 +94,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 lg:w-6 lg:h-6 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/>
                     </svg>
-                    <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-primary-600 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center {{ $cartCount > 0 ? '' : 'hidden' }}">{{ $cartCount }}</span>
+                    <span id="cart-count" class="badge-brand absolute -top-0.5 -right-0.5 text-[10px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center {{ $cartCount > 0 ? '' : 'hidden' }}">{{ $cartCount }}</span>
                 </a>
 
                 <!-- User Menu -->
@@ -135,7 +135,7 @@
     </svg>
 </a>
                     <a href="{{ route('login') }}" class="text-sm font-semibold text-neutral-700 hover:text-primary-600 px-3 py-2 hidden sm:block transition">Sign In</a>
-                    <a href="{{ route('register') }}" class="bg-primary-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/25 transition hidden sm:block">Register</a>
+                    <a href="{{ route('register') }}" class="btn-brand text-sm font-semibold px-5 py-2.5 rounded-full hover:shadow-lg transition hidden sm:block">Register</a>
                 @endauth
             </div>
         </div>
@@ -146,7 +146,7 @@
         <form action="{{ route('shop.index') }}" method="GET" class="flex w-full rounded-xl border border-neutral-300 overflow-hidden focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition bg-white">
             <input x-ref="mobileSearchInput" type="text" name="q" value="{{ request('q') }}" placeholder="Search products, categories..."
                 class="flex-1 px-4 py-3 text-sm focus:outline-none bg-transparent">
-            <button class="bg-primary-600 text-white px-5 py-3 text-sm font-medium hover:bg-primary-700 transition flex items-center gap-2">
+            <button class="btn-brand px-5 py-3 text-sm font-medium transition flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
                 </svg>

@@ -101,12 +101,12 @@
 <section id="categories" class="scroll-mt-28 max-w-[1800px] mx-auto px-4 pt-14 sm:pt-16">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
         <div>
-            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-primary-600 mb-2">
-                <span class="w-6 h-0.5 rounded-full bg-accent-400" aria-hidden="true"></span> Shop by category
+            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-brand mb-2">
+                <span class="w-6 h-0.5 rounded-full badge-brand" aria-hidden="true"></span> Shop by category
             </p>
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 text-balance">Explore Categories</h2>
         </div>
-        <a href="{{ route('shop.index') }}" class="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-sm transition hover:bg-primary-600 hover:text-white">
+        <a href="{{ route('shop.index') }}" class="btn-brand-outline group inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-sm font-bold shadow-sm transition">
             All Products
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
         </a>
@@ -114,7 +114,7 @@
     <div class="flex gap-3 sm:gap-4 overflow-x-auto svs-hide-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-6 pb-2" data-reveal>
         @foreach ($featuredCategories as $category)
             <a href="{{ route('category.show', $category->slug) }}"
-                class="group flex flex-col items-center gap-3 rounded-3xl bg-white p-5 border border-neutral-100 shadow-sm hover:shadow-brand-hover hover:-translate-y-1 hover:border-primary-200 transition-all duration-300 min-w-[44%] sm:min-w-0">
+                class="card-secondary-bg group flex flex-col items-center gap-3 rounded-3xl p-5 border border-neutral-100 shadow-sm hover:shadow-brand-hover hover:-translate-y-1 hover:border-primary-200 transition-all duration-300 min-w-[44%] sm:min-w-0">
                 <span class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-2 ring-transparent group-hover:ring-primary-500/50 group-hover:ring-offset-2 ring-offset-white transition-all duration-300 bg-primary-50">
                     @if ($category->image)
                         <img src="{{ $category->image_thumb }}" alt="{{ $category->name }}"
@@ -197,14 +197,14 @@
 <section class="max-w-[1800px] mx-auto px-4 pt-16 sm:pt-20">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
         <div>
-            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-primary-600 mb-2">
-                <span class="w-6 h-0.5 rounded-full bg-accent-400" aria-hidden="true"></span> Customer favourites
+            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-brand mb-2">
+                <span class="w-6 h-0.5 rounded-full badge-brand" aria-hidden="true"></span> Customer favourites
             </p>
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 text-balance">Best Selling Items</h2>
             <p class="text-base text-neutral-500 mt-2">The most-loved picks from your store</p>
         </div>
         <a href="{{ route('shop.index') }}"
-            class="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-sm transition hover:bg-primary-600 hover:text-white">
+            class="btn-brand-outline group inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-sm font-bold shadow-sm transition">
             View All
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
         </a>
@@ -222,14 +222,14 @@
 <section class="max-w-[1800px] mx-auto px-4 pt-16 sm:pt-20">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
         <div>
-            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-primary-600 mb-2">
-                <span class="w-6 h-0.5 rounded-full bg-accent-400" aria-hidden="true"></span> Just landed
+            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-brand mb-2">
+                <span class="w-6 h-0.5 rounded-full badge-brand" aria-hidden="true"></span> Just landed
             </p>
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 text-balance">New Arrivals</h2>
             <p class="text-base text-neutral-500 mt-2">Fresh on the shelf — check out the latest</p>
         </div>
         <a href="{{ route('shop.index', ['sort' => 'oldest']) }}"
-            class="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-sm transition hover:bg-primary-600 hover:text-white">
+            class="btn-brand-outline group inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-sm font-bold shadow-sm transition">
             View All
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
         </a>
@@ -245,18 +245,18 @@
 
 {{-- ═══ 7. TOP CATEGORY-WISE PRODUCTS ═══ --}}
 @foreach ($curatedSections as $section)
-    <section class="{{ $loop->even ? 'bg-white border-y border-neutral-100' : '' }}">
+    <section class="{{ $loop->even ? 'card-secondary-bg border-y border-neutral-100' : '' }}">
         <div class="max-w-[1800px] mx-auto px-4 py-16 sm:py-20">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
                 <div>
-                    <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-primary-600 mb-2">
-                        <span class="w-6 h-0.5 rounded-full bg-accent-400" aria-hidden="true"></span> Curated for you
+                    <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-brand mb-2">
+                        <span class="w-6 h-0.5 rounded-full badge-brand" aria-hidden="true"></span> Curated for you
                     </p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 text-balance">{{ $section['category']->name }}</h2>
                     <p class="text-base text-neutral-500 mt-2">Best of {{ $section['category']->name }}, hand-picked for you</p>
                 </div>
                 <a href="{{ route('category.show', $section['category']->slug) }}"
-                    class="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-sm transition hover:bg-primary-600 hover:text-white">
+                    class="btn-brand-outline group inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-sm font-bold shadow-sm transition">
                     See All
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                 </a>
@@ -274,10 +274,10 @@
 
 {{-- ═══ 8. WHY SHOP WITH US (trust band) ═══ --}}
 <section class="max-w-[1800px] mx-auto px-4 pt-16 sm:pt-20" data-reveal>
-    <div class="bg-white border border-neutral-100 rounded-3xl shadow-brand grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100 overflow-hidden">
+    <div class="card-secondary-bg border border-neutral-100 rounded-3xl shadow-brand grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100 overflow-hidden">
         @foreach ([['Fast Delivery', 'Quick and reliable shipping, straight to your doorstep.', 'truck'], ['Easy Returns', 'Changed your mind? Hassle-free returns within 30 days.', 'arrow-path'], ['Secure Payment', 'Every transaction is encrypted and fully protected.', 'lock'], ['Authentic Products', 'Sourced directly, quality you can trust.', 'badge-check']] as $item)
             <div class="flex items-start gap-4 p-6">
-                <span class="w-12 h-12 rounded-2xl {{ $loop->iteration === 4 ? 'bg-accent-50 text-accent-600' : 'bg-primary-50 text-primary-600' }} flex items-center justify-center shrink-0">
+                <span class="w-12 h-12 rounded-2xl bg-white text-brand flex items-center justify-center shrink-0 shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
                         @if ($item[2] === 'truck')<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>@endif
                         @if ($item[2] === 'arrow-path')<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>@endif

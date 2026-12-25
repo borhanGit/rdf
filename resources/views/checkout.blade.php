@@ -206,7 +206,7 @@
                     </div>
                 </div>
 
-                <button class="w-full brand-gradient text-white rounded-xl py-3 font-bold mt-5 hover:opacity-90">
+                <button class="btn-brand w-full rounded-xl py-3 font-bold mt-5">
                     Place Order
                 </button>
                 <a href="{{ route('cart.index') }}" class="block text-center text-sm text-neutral-600 mt-3 hover:underline">Back to Cart</a>

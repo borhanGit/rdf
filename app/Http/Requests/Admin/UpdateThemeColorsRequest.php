@@ -24,6 +24,9 @@ class UpdateThemeColorsRequest extends FormRequest
             'navbar_text_color' => $hex,
             'footer_bg_color' => $hex,
             'footer_text_color' => $hex,
+            'primary_brand_color' => $hex,
+            'button_hover_color' => $hex,
+            'secondary_card_bg' => $hex,
         ];
     }
 }
