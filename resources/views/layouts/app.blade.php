@@ -16,11 +16,45 @@
     @php
         $frontendBgColor = setting('frontend_bg_color', '#fbf7f0');
         $frontendTextColor = setting('frontend_text_color', '#0f3329');
+        $primaryBrandColor = setting('primary_brand_color', '#E60000');
+        $buttonHoverColor = setting('button_hover_color', '#B80000');
+        $secondaryCardBg = setting('secondary_card_bg', '#F2EFE9');
     @endphp
     <style>
         :root {
             --color-surface: {{ $frontendBgColor }};
             --color-charcoal: {{ $frontendTextColor }};
+            --primary-brand-color: {{ $primaryBrandColor }};
+            --button-hover-color: {{ $buttonHoverColor }};
+            --secondary-card-bg: {{ $secondaryCardBg }};
+        }
+        .btn-brand {
+            background-color: var(--primary-brand-color) !important;
+            color: #ffffff !important;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .btn-brand:hover:not(:disabled) {
+            background-color: var(--button-hover-color) !important;
+        }
+        .btn-brand-outline {
+            border-color: var(--primary-brand-color) !important;
+            color: var(--primary-brand-color) !important;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-brand-outline:hover {
+            background-color: var(--button-hover-color) !important;
+            border-color: var(--button-hover-color) !important;
+            color: #ffffff !important;
+        }
+        .badge-brand {
+            background-color: var(--primary-brand-color) !important;
+            color: #ffffff !important;
+        }
+        .text-brand {
+            color: var(--primary-brand-color) !important;
+        }
+        .card-secondary-bg {
+            background-color: var(--secondary-card-bg) !important;
         }
     </style>
 </head>

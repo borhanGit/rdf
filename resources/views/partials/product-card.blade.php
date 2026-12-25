@@ -5,14 +5,14 @@
     $discount = $product->discounted_price ? format_discount_percent($product->price, $product->effective_price) : 0;
     $wishlisted = in_array($product->id, $wishlistedIds ?? []);
 @endphp
-<div class="card relative bg-white rounded-2xl overflow-hidden shadow-brand hover:shadow-brand-hover hover:-translate-y-1.5 transition-all duration-300 group">
+<div class="card card-secondary-bg relative bg-white rounded-2xl overflow-hidden shadow-brand hover:shadow-brand-hover hover:-translate-y-1.5 transition-all duration-300 group">
     <a href="{{ route('product.show', $product->slug) }}" class="card-img-wrap block aspect-square bg-neutral-100">
         <img src="{{ $first }}" alt="{{ $product->name }}" class="card-img w-full h-full object-cover" loading="lazy">
         @if ($second)
             <img src="{{ $second }}" alt="" class="card-img card-img-2 w-full h-full object-cover" loading="lazy">
         @endif
         @if ($discount > 0)
-            <span class="absolute top-3 left-3 z-10 bg-accent-400 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">{{ $discount }}% OFF</span>
+            <span class="badge-brand absolute top-3 left-3 z-10 bg-accent-400 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">{{ $discount }}% OFF</span>
         @endif
         @if ($product->isOutOfStock())
             <span class="absolute bottom-3 left-3 z-10 bg-neutral-900/85 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">Sold Out</span>
@@ -34,7 +34,7 @@
             {{ $product->name }}
         </a>
         <div class="flex items-baseline gap-2 mt-2">
-            <span class="font-extrabold text-lg text-primary-700">{{ format_price($product->effective_price) }}</span>
+            <span class="font-extrabold text-lg text-brand">{{ format_price($product->effective_price) }}</span>
             @if ($product->discounted_price)
                 <span class="text-sm text-neutral-400 line-through">{{ format_price($product->price) }}</span>
             @endif
@@ -42,7 +42,7 @@
         <div class="mt-3">
             @if ($product->variant_product)
                 <a href="{{ route('product.show', $product->slug) }}"
-                    class="block w-full text-center text-sm font-semibold bg-primary-700 text-white px-3 py-2.5 rounded-xl hover:bg-primary-800 transition-colors">
+                    class="btn-brand block w-full text-center text-sm font-semibold px-3 py-2.5 rounded-xl transition-colors">
                     View Options
                 </a>
             @elseif ($product->isOutOfStock())
@@ -54,7 +54,7 @@
                     data-add-to-cart
                     data-product-id="{{ $product->id }}"
                     data-product-name="{{ $product->name }}"
-                    class="w-full text-sm font-semibold bg-primary-600 text-white px-3 py-2.5 rounded-xl hover:bg-primary-800 transition-colors disabled:opacity-40 cursor-pointer">
+                    class="btn-brand w-full text-sm font-semibold px-3 py-2.5 rounded-xl transition-colors disabled:opacity-40 cursor-pointer">
                     Add to Cart
                 </button>
             @endif

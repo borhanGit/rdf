@@ -122,7 +122,7 @@
                     data-product-id="{{ $product->id }}"
                     data-qty-selector="#variant-form input[name=quantity]"
                     :disabled="!inStock"
-                    class="flex-1 brand-gradient text-white rounded-xl py-3.5 font-bold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                    class="btn-brand flex-1 rounded-xl py-3.5 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                     @if ($product->isOutOfStock() && ! $hasVariants) disabled @endif>
                     Add to Cart
                 </button>
