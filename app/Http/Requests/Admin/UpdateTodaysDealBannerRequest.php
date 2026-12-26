@@ -15,6 +15,7 @@ class UpdateTodaysDealBannerRequest extends FormRequest
     {
         return [
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'active' => ['nullable', 'boolean'],
             'link' => ['nullable', 'url', 'max:255'],
         ];

@@ -54,8 +54,11 @@
             {{-- Col 1: Brand --}}
             <div class="min-w-0 footer-wide">
                 <div class="flex items-center gap-2 mb-3">
-                    @if (setting('site_logo'))
-                        <img src="{{ asset('storage/' . setting('site_logo')) }}" alt="{{ setting('site_name', 'My Store') }}" class="h-9 w-auto object-contain shrink-0">
+                    @php
+                        $footerLogoPath = setting('footer_logo') ?: setting('site_logo');
+                    @endphp
+                    @if ($footerLogoPath)
+                        <img src="{{ asset('storage/' . $footerLogoPath) }}" alt="{{ setting('site_name', 'My Store') }}" class="h-9 w-auto object-contain shrink-0">
                     @else
                         <span class="w-9 h-9 shrink-0 rounded-lg brand-gradient text-white flex items-center justify-center font-extrabold text-lg">{{ substr(setting('site_name', 'My Store'), 0, 1) }}</span>
                         <span class="text-xl font-bold break-words">{{ setting('site_name', 'My Store') }}</span>

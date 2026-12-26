@@ -12,7 +12,7 @@ class Category extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'code', 'slug', 'is_active', 'is_featured', 'is_curated'];
+    protected $fillable = ['name', 'code', 'slug', 'media_id', 'is_active', 'is_featured', 'is_curated'];
 
     protected $casts = [
         'is_active' => 'boolean',
@@ -41,13 +41,34 @@ class Category extends Model implements HasMedia
             ->sharpen(10);
     }
 
+    public function reusedMedia()
+    {
+        return $this->belongsTo(Media::class, 'media_id');
+    }
+
     public function getImageAttribute(): ?string
     {
-        return $this->getFirstMediaUrl('image', 'medium') ?: null;
+        $media = $this->getFirstMedia('image') ?: $this->reusedMedia;
+
+        if (! $media) {
+            return null;
+        }
+
+        return $media->hasGeneratedConversion('medium')
+            ? $media->getUrl('medium')
+            : $media->getUrl();
     }
 
     public function getImageThumbAttribute(): ?string
     {
-        return $this->getFirstMediaUrl('image', 'thumb') ?: null;
+        $media = $this->getFirstMedia('image') ?: $this->reusedMedia;
+
+        if (! $media) {
+            return null;
+        }
+
+        return $media->hasGeneratedConversion('thumb')
+            ? $media->getUrl('thumb')
+            : $media->getUrl();
     }
 }
