@@ -22,14 +22,19 @@ class CategoryController extends Controller
 
     public function index()
     {
-        $categories = Category::withCount('products')->latest()->paginate(15);
+        $categories = Category::with('parent')
+            ->withCount(['products', 'children'])
+            ->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name')
+            ->paginate(20);
 
         return view('admin.categories.index', compact('categories'));
     }
 
     public function create()
     {
-        return view('admin.categories.form');
+        $parentCategories = Category::topLevel()->orderBy('name')->get();
+
+        return view('admin.categories.form', compact('parentCategories'));
     }
 
     public function store(CategoryStoreRequest $request)
@@ -37,8 +42,9 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         $category = Category::create([
+            'parent_id' => $validated['parent_id'] ?? null,
             'name' => $validated['name'],
-            'code' => strtoupper($validated['code'] ?? $this->skuBarcode->generateCodeFromName($validated['name'])),
+            'code' => strtoupper(! empty($validated['code']) ? $validated['code'] : $this->skuBarcode->generateUniqueCategoryCode($validated['name'])),
             'slug' => $this->makeSlug($validated['name']),
             'media_id' => $request->hasFile('image') ? null : ($validated['media_id'] ?? null),
             'is_active' => $request->boolean('is_active'),
@@ -56,7 +62,12 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        return view('admin.categories.form', compact('category'));
+        $parentCategories = Category::topLevel()
+            ->where('id', '!=', $category->id)
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.categories.form', compact('category', 'parentCategories'));
     }
 
     public function update(CategoryUpdateRequest $request, Category $category)
@@ -64,8 +75,9 @@ class CategoryController extends Controller
         $validated = $request->validated();
 
         $category->update([
+            'parent_id' => $validated['parent_id'] ?? null,
             'name' => $validated['name'],
-            'code' => strtoupper($validated['code'] ?? $this->skuBarcode->generateCodeFromName($validated['name'])),
+            'code' => strtoupper(! empty($validated['code']) ? $validated['code'] : $this->skuBarcode->generateUniqueCategoryCode($validated['name'], $category->id)),
             'slug' => $this->makeSlug($validated['name'], $category->id),
             'media_id' => $request->hasFile('image')
                 ? null
@@ -88,6 +100,10 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
+        if ($category->children()->exists()) {
+            return back()->withErrors(['message' => 'Cannot delete a category that has sub-categories.']);
+        }
+
         if ($category->products()->exists()) {
             return back()->withErrors(['message' => 'Cannot delete a category that has products.']);
         }

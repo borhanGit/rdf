@@ -40,9 +40,15 @@
                                 </a>
                                 @foreach ($categories as $category)
                                     <a href="{{ route('category.show', array_merge(request()->except('category', 'page', 'q'), ['slug' => $category->slug])) }}"
-                                        class="block text-sm py-2 rounded-md px-2 {{ in_array($category->id, $activeCategoryIds) ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900' }}">
+                                        class="block text-sm py-2 rounded-md px-2 {{ in_array($category->id, $activeCategoryIds) ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-neutral-700 font-medium hover:bg-neutral-50 hover:text-neutral-900' }}">
                                         {{ $category->name }}
                                     </a>
+                                    @foreach ($category->activeChildren as $child)
+                                        <a href="{{ route('category.show', array_merge(request()->except('category', 'page', 'q'), ['slug' => $child->slug])) }}"
+                                            class="block text-xs py-1.5 rounded-md pl-5 pr-2 {{ in_array($child->id, $activeCategoryIds) ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900' }}">
+                                            &mdash; {{ $child->name }}
+                                        </a>
+                                    @endforeach
                                 @endforeach
                             </div>
                         </div>

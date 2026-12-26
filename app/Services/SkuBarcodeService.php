@@ -85,6 +85,23 @@ class SkuBarcodeService
         return strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $name), 0, 3));
     }
 
+    public function generateUniqueCategoryCode(string $name, ?int $ignoreId = null): string
+    {
+        $base = $this->generateCodeFromName($name) ?: 'CAT';
+        $code = $base;
+        $i = 2;
+
+        while (Category::where('code', $code)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $suffix = (string) $i;
+            $code = substr($base, 0, 10 - strlen($suffix)).$suffix;
+            $i++;
+        }
+
+        return $code;
+    }
+
     public function resolveCategoryCode(Category $category): string
     {
         if ($category->code) {
