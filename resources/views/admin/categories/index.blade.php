@@ -37,7 +37,15 @@
                                 @if ($category->image_thumb)
                                     <img src="{{ $category->image_thumb }}" alt="" class="w-8 h-8 rounded-lg object-cover">
                                 @endif
-                                <span class="font-semibold dark:text-white">{{ $category->name }}</span>
+                                <div>
+                                    @if ($category->parent)
+                                        <span class="text-xs text-neutral-400 dark:text-slate-400">{{ $category->parent->name }} &rarr;</span>
+                                    @endif
+                                    <span class="font-semibold dark:text-white">{{ $category->name }}</span>
+                                    @if ($category->children_count > 0)
+                                        <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-[10px] font-semibold text-slate-500 dark:text-slate-300">{{ $category->children_count }} sub</span>
+                                    @endif
+                                </div>
                             </div>
                         </td>
                         <td class="px-4 py-3 dark:text-slate-300 font-mono text-xs font-bold">{{ $category->code }}</td>

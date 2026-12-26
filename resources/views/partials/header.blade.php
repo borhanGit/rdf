@@ -1,7 +1,7 @@
 @php
     $cartCount = app(\App\Services\CartService::class)->count();
     $wishlistCount = auth()->check() ? auth()->user()->wishlist()->count() : 0;
-    $navCategories = \Illuminate\Support\Facades\Cache::remember('nav_categories', 900, fn () => \App\Models\Category::where('is_active', true)->get());
+    $navCategories = \Illuminate\Support\Facades\Cache::remember('nav_categories', 900, fn () => \App\Models\Category::topLevel()->where('is_active', true)->with('activeChildren')->orderBy('id')->get());
     $freeDeliveryMessage = app(\App\Services\FreeDeliveryService::class)->getBannerMessage();
 @endphp
 
@@ -155,13 +155,40 @@
     </div>
 
     <!-- Desktop Navigation Bar -->
-    <nav class="hidden lg:block border-t border-black/10" style="background-color: {{ setting('navbar_bg_color', '#0b2620') }}; color: {{ setting('navbar_text_color', '#ffffff') }};">
+    <nav class="hidden lg:block border-t border-black/10 relative z-30" style="background-color: {{ setting('navbar_bg_color', '#0b2620') }}; color: {{ setting('navbar_text_color', '#ffffff') }};">
         <div class="max-w-[1800px] mx-auto px-4">
-            <div class="flex items-center gap-1 overflow-x-auto">
+            <div class="flex items-center flex-wrap gap-1">
                 <a href="{{ route('home') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->routeIs('home') ? 'is-active bg-black/15' : '' }}">Home</a>
                 <a href="{{ route('shop.index') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->routeIs('shop.index') ? 'is-active bg-black/15' : '' }}">All Products</a>
                 @foreach ($navCategories as $category)
-                    <a href="{{ route('category.show', $category->slug) }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->is('category/' . $category->slug) ? 'is-active bg-black/15' : '' }}">{{ $category->name }}</a>
+                    @if ($category->activeChildren->isNotEmpty())
+                        <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                            <a href="{{ route('category.show', $category->slug) }}"
+                                class="nav-link-brand inline-flex items-center gap-1 px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->is('category/' . $category->slug) ? 'is-active bg-black/15' : '' }}">
+                                <span>{{ $category->name }}</span>
+                                <svg class="w-3.5 h-3.5 opacity-75 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                </svg>
+                            </a>
+                            <div x-show="open" x-cloak
+                                x-transition:enter="transition ease-out duration-150"
+                                x-transition:enter-start="opacity-0 translate-y-1"
+                                x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-100"
+                                x-transition:leave-start="opacity-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 translate-y-1"
+                                class="absolute left-0 top-full min-w-[210px] bg-white text-neutral-800 rounded-b-xl shadow-xl border border-neutral-100 py-1.5 z-50">
+                                @foreach ($category->activeChildren as $child)
+                                    <a href="{{ route('category.show', $child->slug) }}"
+                                        class="nav-link-brand block px-4 py-2 text-sm font-medium hover:bg-neutral-50 transition {{ request()->is('category/' . $child->slug) ? 'is-active bg-neutral-50 font-semibold' : '' }}">
+                                        {{ $child->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route('category.show', $category->slug) }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->is('category/' . $category->slug) ? 'is-active bg-black/15' : '' }}">{{ $category->name }}</a>
+                    @endif
                 @endforeach
                 @if ($navCategories->isEmpty())
                     <a href="{{ route('admin.categories.index') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap">Add Categories</a>
@@ -182,9 +209,14 @@
                 All Products
             </a>
             @foreach ($navCategories as $category)
-                <a href="{{ route('category.show', $category->slug) }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('category.show') ? 'bg-primary-50 text-primary-700' : 'text-neutral-700 hover:bg-neutral-50' }}">
+                <a href="{{ route('category.show', $category->slug) }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->is('category/' . $category->slug) ? 'bg-primary-50 text-primary-700' : 'text-neutral-700 hover:bg-neutral-50' }}">
                     {{ $category->name }}
                 </a>
+                @foreach ($category->activeChildren as $child)
+                    <a href="{{ route('category.show', $child->slug) }}" class="flex items-center gap-2 pl-8 pr-4 py-2 rounded-xl text-xs font-medium transition {{ request()->is('category/' . $child->slug) ? 'bg-primary-50 text-primary-700' : 'text-neutral-500 hover:bg-neutral-50' }}">
+                        <span>&mdash;</span> {{ $child->name }}
+                    </a>
+                @endforeach
             @endforeach
             @if ($navCategories->isEmpty())
                 <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition">Add Categories</a>

@@ -53,7 +53,7 @@ class HomeController extends Controller
             : [];
 
         $products = $query->paginate(12)->withQueryString();
-        $categories = Category::where('is_active', true)->get();
+        $categories = Category::topLevel()->active()->with('activeChildren')->orderBy('id')->get();
 
         return view('shop', compact('products', 'categories', 'activeCategoryIds'));
     }
@@ -62,13 +62,19 @@ class HomeController extends Controller
     {
         $category = Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
-        $query = $category->products()->active()->online()->with('category');
+        $categoryIds = $category->descendantAndSelfIds();
+
+        $query = Product::active()
+            ->online()
+            ->categoryActive()
+            ->whereIn('category_id', $categoryIds)
+            ->with('category');
 
         $this->applyProductFilters($query, $request);
 
         return view('shop', [
             'products' => $query->paginate(12)->withQueryString(),
-            'categories' => Category::where('is_active', true)->get(),
+            'categories' => Category::topLevel()->active()->with('activeChildren')->orderBy('id')->get(),
             'activeCategory' => $category,
             'activeCategoryIds' => [$category->id],
             'title' => $category->name,

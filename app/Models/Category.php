@@ -12,11 +12,57 @@ class Category extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
-    protected $fillable = ['name', 'code', 'slug', 'media_id', 'is_active', 'is_featured', 'is_curated'];
+    protected $fillable = ['parent_id', 'name', 'code', 'slug', 'media_id', 'is_active', 'is_featured', 'is_curated'];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function parent()
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children()
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('id');
+    }
+
+    public function activeChildren()
+    {
+        return $this->hasMany(self::class, 'parent_id')->where('is_active', true)->orderBy('id');
+    }
+
+    public function scopeTopLevel($query)
+    {
+        return $query->whereNull('parent_id');
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Return this category's ID along with all active descendant IDs so
+     * visiting a parent category also shows products in its sub-categories.
+     *
+     * @return array<int>
+     */
+    public function descendantAndSelfIds(): array
+    {
+        $ids = [$this->id];
+        $children = $this->activeChildren()->get();
+
+        foreach ($children as $child) {
+            $ids[] = $child->id;
+            foreach ($child->activeChildren()->pluck('id') as $grandChildId) {
+                $ids[] = $grandChildId;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
 
     public function products()
     {
