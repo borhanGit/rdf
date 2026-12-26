@@ -158,13 +158,13 @@
     <nav class="hidden lg:block border-t border-black/10" style="background-color: {{ setting('navbar_bg_color', '#0b2620') }}; color: {{ setting('navbar_text_color', '#ffffff') }};">
         <div class="max-w-[1800px] mx-auto px-4">
             <div class="flex items-center gap-1 overflow-x-auto">
-                <a href="{{ route('home') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('home') ? 'text-orange-400 bg-black/15' : '' }}">Home</a>
-                <a href="{{ route('shop.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('shop.index') ? 'text-orange-400 bg-black/15' : '' }}">All Products</a>
+                <a href="{{ route('home') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->routeIs('home') ? 'is-active bg-black/15' : '' }}">Home</a>
+                <a href="{{ route('shop.index') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->routeIs('shop.index') ? 'is-active bg-black/15' : '' }}">All Products</a>
                 @foreach ($navCategories as $category)
-                    <a href="{{ route('category.show', $category->slug) }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400 {{ request()->routeIs('category.show') ? 'text-orange-400 bg-black/15' : '' }}">{{ $category->name }}</a>
+                    <a href="{{ route('category.show', $category->slug) }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap {{ request()->is('category/' . $category->slug) ? 'is-active bg-black/15' : '' }}">{{ $category->name }}</a>
                 @endforeach
                 @if ($navCategories->isEmpty())
-                    <a href="{{ route('admin.categories.index') }}" class="px-4 py-4.5 text-sm font-medium transition whitespace-nowrap hover:text-orange-400">Add Categories</a>
+                    <a href="{{ route('admin.categories.index') }}" class="nav-link-brand px-4 py-4.5 text-sm font-medium transition whitespace-nowrap">Add Categories</a>
                 @endif
             </div>
         </div>

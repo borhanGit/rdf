@@ -76,7 +76,8 @@
             <template x-for="(slide, i) in slides" :key="'dot' + i">
                 <button type="button" @click="active = i; restart()" :aria-label="'Go to slide ' + (i + 1)"
                     class="h-1.5 sm:h-2 rounded-full transition-all duration-300"
-                    :class="active === i ? 'w-6 sm:w-8 bg-orange-500' : 'w-1.5 sm:w-2 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400'"></button>
+                    :class="active === i ? 'w-6 sm:w-8' : 'w-1.5 sm:w-2'"
+                    :style="active === i ? 'background-color: var(--primary-brand-color);' : 'background-color: color-mix(in srgb, var(--color-charcoal) 25%, transparent);'"></button>
             </template>
         </div>
     </div>
@@ -84,8 +85,8 @@
     {{-- Trust chips --}}
     <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" data-reveal>
         @foreach ([['Free Delivery', 'truck'], ['Secure Payment', 'lock'], ['Easy Returns', 'arrow-path'], ['Authentic Products', 'badge-check']] as $chip)
-            <span class="inline-flex items-center gap-2 rounded-full bg-white border border-primary-100 shadow-sm px-4 py-2 text-xs sm:text-sm font-semibold text-primary-700">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <span class="trust-chip inline-flex items-center gap-2 rounded-full border shadow-sm px-4 py-2 text-xs sm:text-sm font-semibold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     @if ($chip[1] === 'truck')<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>@endif
                     @if ($chip[1] === 'lock')<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>@endif
                     @if ($chip[1] === 'arrow-path')<path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>@endif
@@ -180,13 +181,13 @@
 <section class="max-w-[1800px] mx-auto px-4 pt-14">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" data-reveal>
         @foreach ([['key' => 'products', 'label' => 'Products', 'icon' => 'M3 7l9-4 9 4M3 7l9 4 9-4M3 7v10l9 4 9-4V7'], ['key' => 'categories', 'label' => 'Categories', 'icon' => 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4'], ['key' => 'orders', 'label' => 'Orders Delivered', 'icon' => 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z'], ['key' => 'customers', 'label' => 'Happy Customers', 'icon' => 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z']] as $stat)
-            <div class="rounded-3xl bg-white border border-neutral-100 shadow-sm px-4 py-6 sm:px-6 sm:py-7 flex items-center gap-3 sm:gap-4">
-                <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
+            <div class="stat-card rounded-3xl border shadow-sm px-4 py-6 sm:px-6 sm:py-7 flex items-center gap-3 sm:gap-4">
+                <span class="stat-card-icon w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $stat['icon'] }}"/></svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary-700 leading-none">{{ number_format($stats[$stat['key']]) }}+</p>
-                    <p class="text-sm font-semibold text-neutral-500 mt-1.5">{{ $stat['label'] }}</p>
+                    <p class="stat-card-count text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-none">{{ number_format($stats[$stat['key']]) }}+</p>
+                    <p class="stat-card-label text-sm font-semibold mt-1.5">{{ $stat['label'] }}</p>
                 </div>
             </div>
         @endforeach
@@ -306,7 +307,7 @@
     class="fixed z-40"
     style="{{ $hasChatWidget ? 'bottom: 5.5rem; right: 1.625rem;' : 'bottom: 1.25rem; right: 1.25rem;' }}">
     <button type="button" @click="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top"
-        class="w-11 h-11 rounded-full bg-primary-800 text-white shadow-xl flex items-center justify-center hover:bg-primary-700 hover:-translate-y-0.5 transition">
+        class="btn-brand w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:-translate-y-0.5 transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
     </button>
 </div>

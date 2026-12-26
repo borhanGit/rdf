@@ -77,7 +77,7 @@
                     @foreach ($socials as $key => $social)
                         @if (setting('social_' . $key))
                             <a href="{{ setting('social_' . $key) }}" target="_blank" rel="noopener noreferrer"
-                               class="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-primary-800 hover:bg-primary-700 flex items-center justify-center transition-colors"
+                               class="btn-brand w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors"
                                aria-label="{{ $social['label'] }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="{{ $social['path'] }}"/></svg>
                             </a>
@@ -124,13 +124,13 @@
                     @endif
                     @if (setting('store_phone'))
                         <p class="flex items-start gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-brand shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                             <a href="tel:{{ setting('store_phone') }}" class="hover:text-white break-all">{{ setting('store_phone') }}</a>
                         </p>
                     @endif
                     @if (setting('store_email'))
                         <p class="flex items-start gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-accent-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 text-brand shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             <a href="mailto:{{ setting('store_email') }}" class="hover:text-white break-all">{{ setting('store_email') }}</a>
                         </p>
                     @endif
