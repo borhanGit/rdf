@@ -88,6 +88,14 @@
             color: var(--color-charcoal) !important;
             border-color: color-mix(in srgb, var(--color-charcoal) 15%, transparent) !important;
         }
+        .auth-input:focus {
+            border-color: var(--primary-brand-color) !important;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-brand-color) 20%, transparent) !important;
+            outline: none !important;
+        }
+        .auth-checkbox {
+            accent-color: var(--primary-brand-color) !important;
+        }
     </style>
 </head>
 <body class="bg-surface text-charcoal antialiased" style="background-color: {{ $frontendBgColor }}; color: {{ $frontendTextColor }};">

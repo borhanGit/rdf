@@ -40,13 +40,15 @@
         </div>
 
         {{-- Tab switch --}}
-        <div class="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 mb-6">
+        <div class="flex items-center gap-1 p-1 rounded-xl mb-6" style="background-color: #F3F4F6;">
             <button type="button" @click="mode = 'login'"
                 class="flex-1 text-center text-sm font-semibold py-2.5 rounded-lg transition-all duration-200"
-                :class="mode === 'login' ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-500 hover:text-primary-700'">Login</button>
+                :style="mode === 'login' ? 'background-color: var(--primary-brand-color); color: #FFFFFF;' : 'background-color: #F3F4F6; color: #6B7280;'"
+                :class="mode === 'login' ? 'shadow-sm' : 'hover:opacity-80'">Login</button>
             <button type="button" @click="mode = 'register'"
                 class="flex-1 text-center text-sm font-semibold py-2.5 rounded-lg transition-all duration-200"
-                :class="mode === 'register' ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-500 hover:text-primary-700'">Register</button>
+                :style="mode === 'register' ? 'background-color: var(--primary-brand-color); color: #FFFFFF;' : 'background-color: #F3F4F6; color: #6B7280;'"
+                :class="mode === 'register' ? 'shadow-sm' : 'hover:opacity-80'">Register</button>
         </div>
 
         @if ($errors->any())
@@ -73,7 +75,7 @@
                     <input id="email" type="text" name="email" value="{{ old('email') }}" required autofocus
                         autocomplete="username"
                         placeholder="you@example.com or 01XXXXXXXXX"
-                        class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 focus:bg-white transition">
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:bg-white transition">
                 </div>
             </div>
 
@@ -86,9 +88,9 @@
                     <input id="password" :type="show ? 'text' : 'password'" name="password" required
                         autocomplete="current-password"
                         placeholder="••••••••"
-                        class="w-full pl-11 pr-11 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 focus:bg-white transition">
+                        class="auth-input w-full pl-11 pr-11 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:bg-white transition">
                     <button type="button" @click="show = !show" aria-label="Toggle password visibility"
-                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-primary-600 transition-colors">
+                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 transition-colors">
                         <svg x-show="!show" class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <svg x-show="show" x-cloak class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
                     </button>
@@ -98,7 +100,7 @@
             <div class="flex items-center justify-between">
                 <label class="flex items-center gap-2.5 text-sm text-neutral-600 cursor-pointer select-none">
                     <input type="checkbox" name="remember"
-                        class="w-4 h-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500/40 focus:ring-offset-0">
+                        class="auth-checkbox w-4 h-4 rounded border-neutral-300">
                     Remember me
                 </label>
                 <span class="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-400">
@@ -108,14 +110,14 @@
             </div>
 
             <button type="submit"
-                class="group relative w-full brand-gradient text-white rounded-xl py-3.5 text-sm font-bold tracking-wide shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 hover:-translate-y-px active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-offset-2">
+                class="btn-brand group relative w-full rounded-xl py-3.5 text-sm font-bold tracking-wide shadow-lg hover:-translate-y-px active:translate-y-0 transition-all focus:outline-none">
                 Sign In
                 <svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
             </button>
 
             <p class="text-sm text-center text-neutral-600 mt-5">
                 Don't have an account?
-                <button type="button" @click="mode = 'register'" class="font-semibold text-primary-600 hover:text-primary-700 hover:underline underline-offset-2">Create one free</button>
+                <button type="button" @click="mode = 'register'" class="text-brand font-semibold hover:underline underline-offset-2">Create one free</button>
             </p>
         </form>
 
@@ -131,7 +133,7 @@
                     </span>
                     <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus
                         autocomplete="name" placeholder="Your full name"
-                        class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 focus:bg-white transition">
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:bg-white transition">
                 </div>
             </div>
 
@@ -143,7 +145,7 @@
                     </span>
                     <input id="email" type="email" name="email" value="{{ old('email') }}" required
                         autocomplete="email" placeholder="you@example.com"
-                        class="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 focus:bg-white transition">
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:bg-white transition">
                 </div>
             </div>
 
@@ -155,7 +157,7 @@
                     </span>
                     <input id="phone" type="text" name="phone" value="{{ old('phone') }}"
                         autocomplete="tel" placeholder="01XXXXXXXXX"
-                        class="w-full pl-11 pr-3 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 focus:bg-white transition">
+                        class="auth-input w-full pl-11 pr-3 py-3 text-sm rounded-xl border border-neutral-300 bg-surface/60 placeholder-neutral-400 text-charcoal focus:bg-white transition">
                 </div>
             </div>
 
@@ -195,7 +197,7 @@
             </div>
 
             <button type="submit"
-                class="group relative w-full brand-gradient text-white rounded-xl py-3.5 text-sm font-bold tracking-wide shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 hover:-translate-y-px active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-offset-2 !mt-6">
+                class="btn-brand group relative w-full rounded-xl py-3.5 text-sm font-bold tracking-wide shadow-lg hover:-translate-y-px active:translate-y-0 transition-all focus:outline-none !mt-6">
                 Create Account
                 <svg class="w-4 h-4 inline-block ml-1.5 -mt-0.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
             </button>
@@ -206,7 +208,7 @@
 
             <p class="text-sm text-center text-neutral-600 mt-5">
                 Already have an account?
-                <button type="button" @click="mode = 'login'" class="font-semibold text-primary-600 hover:text-primary-700 hover:underline underline-offset-2">Sign In</button>
+                <button type="button" @click="mode = 'login'" class="text-brand font-semibold hover:underline underline-offset-2">Sign In</button>
             </p>
         </form>
     </div>
