@@ -115,18 +115,32 @@
                         </h3>
                         <p class="text-xs text-slate-500 mb-6">The first image will be used as the main product thumbnail.</p>
 
-                        <label class="relative group block border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-10 text-center cursor-pointer hover:border-orange-500 hover:bg-orange-50/30 dark:hover:bg-orange-900/10 transition-all">
-                            <input type="file" name="gallery[]" id="gallery-input" multiple class="hidden" accept="image/*" @change="previewImages">
-                            <div class="space-y-2">
-                                <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto group-hover:bg-orange-100 dark:group-hover:bg-orange-900/50 group-hover:text-orange-600 transition-all">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <div x-data="{ picked: [] }">
+                            <button type="button"
+                                @click="window.openMediaPicker({ multiple: true, onSelect: (items) => { items.forEach(i => { if (!picked.some(p => p.id === i.id)) picked.push(i); }); } })"
+                                class="w-full relative group block border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-10 text-center cursor-pointer hover:border-orange-500 hover:bg-orange-50/30 dark:hover:bg-orange-900/10 transition-all">
+                                <div class="space-y-2">
+                                    <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto group-hover:bg-orange-100 dark:group-hover:bg-orange-900/50 group-hover:text-orange-600 transition-all">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Select from Media</p>
+                                    <p class="text-xs text-slate-400">Browse existing images or upload new ones (PNG, JPG, WEBP up to 5MB)</p>
+                                    <p class="text-[11px] text-orange-500 font-medium">Recommended: 1000 x 1000 px (square)</p>
                                 </div>
-                                <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Click to upload photos</p>
-                                <p class="text-xs text-slate-400">PNG, JPG, WEBP up to 5MB</p>
-                                <p class="text-[11px] text-orange-500 font-medium">Recommended: 1000 x 1000 px (square)</p>
+                            </button>
+                            <template x-for="item in picked" :key="item.id">
+                                <input type="hidden" name="reused_media_ids[]" :value="item.id">
+                            </template>
+                            <div class="w-full grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-6" x-show="picked.length > 0">
+                                <template x-for="item in picked" :key="'prev-' + item.id">
+                                    <div class="relative aspect-square rounded-2xl overflow-hidden ring-2 ring-orange-400 bg-slate-50 dark:bg-slate-800">
+                                        <img :src="item.thumb_url" :alt="item.file_name" class="w-full h-full object-cover">
+                                        <button type="button" @click="picked = picked.filter(p => p.id !== item.id)"
+                                            class="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">&times;</button>
+                                    </div>
+                                </template>
                             </div>
-                        </label>
-                        <div id="gallery-preview-container" class="mt-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                        </div>
                     </div>
                 </div>
 

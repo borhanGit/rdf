@@ -59,6 +59,7 @@ class SettingController extends Controller
                 'sslcommerz_sandbox' => (string) Setting::get('sslcommerz_sandbox', '1'),
                 'site_logo' => Setting::get('site_logo', ''),
                 'site_icon' => Setting::get('site_icon', ''),
+                'footer_logo' => Setting::get('footer_logo', ''),
                 'star_customer_enabled' => Setting::get('star_customer_enabled', false),
                 'star_customer_threshold' => Setting::get('star_customer_threshold', 0),
                 'star_customer_discount_type' => Setting::get('star_customer_discount_type', 'percentage'),

@@ -17,6 +17,7 @@ class Product extends Model implements HasMedia
         'category_id',
         'name',
         'slug',
+        'reused_media_ids',
         'sku',
         'barcode',
         'short_description',
@@ -53,6 +54,7 @@ class Product extends Model implements HasMedia
         'variant_product' => 'boolean',
         'attributes' => 'array',
         'choice_options' => 'array',
+        'reused_media_ids' => 'array',
         'colors' => 'array',
         'is_active' => 'boolean',
         'online' => 'boolean',
@@ -81,7 +83,19 @@ class Product extends Model implements HasMedia
 
     public function galleryMedia()
     {
-        return $this->getMedia('gallery');
+        $owned = $this->getMedia('gallery');
+        $reusedIds = array_values(array_filter(array_map('intval', $this->reused_media_ids ?? [])));
+
+        if ($reusedIds === []) {
+            return $owned;
+        }
+
+        $reused = Media::whereIn('id', $reusedIds)->get()->keyBy('id');
+        $orderedReused = collect($reusedIds)
+            ->map(fn (int $id) => $reused->get($id))
+            ->filter();
+
+        return $owned->concat($orderedReused)->unique('id')->values();
     }
 
     public function orderItems()
@@ -146,16 +160,28 @@ class Product extends Model implements HasMedia
 
     public function getImageAttribute(): ?string
     {
-        $media = $this->getFirstMedia('gallery');
+        $media = $this->galleryMedia()->first();
 
-        return $media?->getUrl('medium');
+        if (! $media) {
+            return null;
+        }
+
+        return $media->hasGeneratedConversion('medium')
+            ? $media->getUrl('medium')
+            : $media->getUrl();
     }
 
     public function getImageThumbAttribute(): ?string
     {
-        $media = $this->getFirstMedia('gallery');
+        $media = $this->galleryMedia()->first();
 
-        return $media?->getUrl('thumb');
+        if (! $media) {
+            return null;
+        }
+
+        return $media->hasGeneratedConversion('thumb')
+            ? $media->getUrl('thumb')
+            : $media->getUrl();
     }
 
     public function getEffectivePriceAttribute(): float

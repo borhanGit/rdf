@@ -47,18 +47,31 @@
                 @enderror
             </div>
 
-            <div>
+            <div x-data="{ mediaId: '{{ old('media_id', $category->media_id ?? '') }}', preview: '' }">
                 <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Image <span class="text-slate-400 dark:text-slate-500 font-normal">(optional)</span></label>
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp"
-                    class="w-full text-sm text-neutral-600 dark:text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:file:bg-slate-700 dark:file:text-slate-300 dark:hover:file:bg-slate-600">
-                <p class="text-[11px] text-orange-500 font-medium mt-1">Recommended: 800 x 600 px (landscape)</p>
+                <input type="hidden" name="media_id" :value="mediaId">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button"
+                        @click="window.openMediaPicker({ onSelect: (item) => { mediaId = item.id; preview = item.thumb_url; } })"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        Select from Media
+                    </button>
+                    <p class="text-[11px] text-orange-500 font-medium">Recommended: 800 x 600 px (landscape)</p>
+                </div>
                 @error('image')
                     <p class="mt-1.5 text-xs text-red-500 dark:text-red-400">{{ $message }}</p>
                 @enderror
-                @if (! empty($category?->image))
+                <template x-if="preview">
                     <div class="mt-3 flex items-center gap-3">
+                        <img :src="preview" alt="" class="w-16 h-16 rounded-xl object-cover border border-orange-300">
+                        <p class="text-xs text-orange-600 font-medium">Selected from Media Library.</p>
+                    </div>
+                </template>
+                @if (! empty($category?->image))
+                    <div class="mt-3 flex items-center gap-3" x-show="!preview">
                         <img src="{{ $category->image_thumb }}" alt="" class="w-16 h-16 rounded-xl object-cover border border-neutral-200 dark:border-slate-700">
-                        <p class="text-xs text-neutral-500 dark:text-slate-400">Current image. Uploading a new one replaces it.</p>
+                        <p class="text-xs text-neutral-500 dark:text-slate-400">Current image.</p>
                     </div>
                 @endif
             </div>

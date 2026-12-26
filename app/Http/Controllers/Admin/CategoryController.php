@@ -40,6 +40,7 @@ class CategoryController extends Controller
             'name' => $validated['name'],
             'code' => strtoupper($validated['code'] ?? $this->skuBarcode->generateCodeFromName($validated['name'])),
             'slug' => $this->makeSlug($validated['name']),
+            'media_id' => $request->hasFile('image') ? null : ($validated['media_id'] ?? null),
             'is_active' => $request->boolean('is_active'),
             'is_featured' => $request->boolean('is_featured'),
             'is_curated' => $request->boolean('is_curated'),
@@ -66,6 +67,9 @@ class CategoryController extends Controller
             'name' => $validated['name'],
             'code' => strtoupper($validated['code'] ?? $this->skuBarcode->generateCodeFromName($validated['name'])),
             'slug' => $this->makeSlug($validated['name'], $category->id),
+            'media_id' => $request->hasFile('image')
+                ? null
+                : ($request->filled('media_id') ? $validated['media_id'] : $category->media_id),
             'is_active' => $request->boolean('is_active'),
             'is_featured' => $request->boolean('is_featured'),
             'is_curated' => $request->boolean('is_curated'),
@@ -74,6 +78,8 @@ class CategoryController extends Controller
         if ($request->hasFile('image')) {
             $category->clearMediaCollection('image');
             $category->addMediaFromRequest('image')->toMediaCollection('image');
+        } elseif ($request->filled('media_id')) {
+            $category->clearMediaCollection('image');
         }
 
         return redirect()->route('admin.categories.index')

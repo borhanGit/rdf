@@ -88,10 +88,22 @@ class SettingService
 
         if ($logo) {
             $this->storeUploadedSetting('site_logo', $logo, 'settings/logo');
+        } elseif (! empty($data['logo_media_id']) && ($media = Media::find($data['logo_media_id']))) {
+            Setting::set('site_logo', app(MediaLibraryService::class)->relativePublicPath($media));
         }
 
         if ($favicon) {
             $this->storeUploadedSetting('site_icon', $favicon, 'settings/favicon');
+        } elseif (! empty($data['favicon_media_id']) && ($media = Media::find($data['favicon_media_id']))) {
+            Setting::set('site_icon', app(MediaLibraryService::class)->relativePublicPath($media));
+        }
+
+        if (! empty($data['remove_footer_logo'])) {
+            Setting::set('footer_logo', '');
+        } elseif (! empty($data['footer_logo']) && $data['footer_logo'] instanceof UploadedFile) {
+            $this->storeUploadedSetting('footer_logo', $data['footer_logo'], 'settings/footer');
+        } elseif (! empty($data['footer_logo_media_id']) && ($media = Media::find($data['footer_logo_media_id']))) {
+            Setting::set('footer_logo', app(MediaLibraryService::class)->relativePublicPath($media));
         }
     }
 
@@ -252,6 +264,8 @@ class SettingService
         if ($image) {
             $media = $hero->addMedia($image)->toMediaCollection('slides');
             $mediaId = $media->id;
+        } elseif (! empty($data['image_media_id']) && Media::whereKey($data['image_media_id'])->exists()) {
+            $mediaId = (int) $data['image_media_id'];
         }
 
         $banners[] = [
@@ -281,11 +295,12 @@ class SettingService
                 $banner['url'] = $data['url'] ?? ($banner['url'] ?? '');
 
                 if ($image) {
-                    if (! empty($banner['image'])) {
-                        Media::find($banner['image'])?->delete();
-                    }
+                    $this->deleteOwnedSettingMedia($banner['image'] ?? null);
                     $media = $hero->addMedia($image)->toMediaCollection('slides');
                     $banner['image'] = $media->id;
+                } elseif (! empty($data['image_media_id']) && Media::whereKey($data['image_media_id'])->exists()) {
+                    $this->deleteOwnedSettingMedia($banner['image'] ?? null);
+                    $banner['image'] = (int) $data['image_media_id'];
                 }
                 break;
             }
@@ -304,9 +319,7 @@ class SettingService
 
         $banners = array_values(array_filter($banners, function ($banner) use ($id) {
             if (($banner['id'] ?? null) === $id) {
-                if (! empty($banner['image'])) {
-                    Media::find($banner['image'])?->delete();
-                }
+                $this->deleteOwnedSettingMedia($banner['image'] ?? null);
 
                 return false;
             }
@@ -347,11 +360,12 @@ class SettingService
         $banner = json_decode(Setting::get('todays_deal_banner', ''), true) ?: [];
 
         if ($image) {
-            if (! empty($banner['image'])) {
-                Media::find($banner['image'])?->delete();
-            }
+            $this->deleteOwnedSettingMedia($banner['image'] ?? null);
             $media = $hero->addMedia($image)->toMediaCollection('slides');
             $banner['image'] = $media->id;
+        } elseif (! empty($data['image_media_id']) && Media::whereKey($data['image_media_id'])->exists()) {
+            $this->deleteOwnedSettingMedia($banner['image'] ?? null);
+            $banner['image'] = (int) $data['image_media_id'];
         }
 
         $banner['active'] = ! empty($data['active']);
@@ -367,11 +381,25 @@ class SettingService
     {
         $banner = json_decode(Setting::get('todays_deal_banner', ''), true) ?: [];
 
-        if (! empty($banner['image'])) {
-            Media::find($banner['image'])?->delete();
-        }
+        $this->deleteOwnedSettingMedia($banner['image'] ?? null);
 
         Setting::set('todays_deal_banner', '');
+    }
+
+    /**
+     * Only delete a Media record when it was directly owned by Setting (not
+     * reused from the central MediaLibrary or another model).
+     */
+    protected function deleteOwnedSettingMedia($mediaId): void
+    {
+        if (empty($mediaId)) {
+            return;
+        }
+
+        $media = Media::find($mediaId);
+        if ($media && $media->model_type === Setting::class) {
+            $media->delete();
+        }
     }
 
     /**

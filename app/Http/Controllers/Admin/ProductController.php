@@ -354,6 +354,23 @@ class ProductController extends Controller
                 $product->addMedia($image)->toMediaCollection('gallery');
             }
         }
+
+        if ($request->has('reused_media_ids')) {
+            $reusedIds = collect($request->input('reused_media_ids', []))
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn (int $id) => $id > 0)
+                ->unique()
+                ->values()
+                ->all();
+
+            $validIds = $reusedIds !== []
+                ? \Spatie\MediaLibrary\MediaCollections\Models\Media::whereIn('id', $reusedIds)->pluck('id')->all()
+                : [];
+
+            $existing = $product->reused_media_ids ?? [];
+            $merged = array_values(array_unique(array_merge($existing, $validIds)));
+            $product->update(['reused_media_ids' => $merged ?: null]);
+        }
     }
 
     public function deleteMedia(Product $product, string $mediaId)
@@ -362,6 +379,12 @@ class ProductController extends Controller
 
         if ($media) {
             $media->delete();
+        } else {
+            $remaining = array_values(array_filter(
+                $product->reused_media_ids ?? [],
+                fn ($id) => (int) $id !== (int) $mediaId
+            ));
+            $product->update(['reused_media_ids' => $remaining ?: null]);
         }
 
         return back()->with('success', 'Image removed.');

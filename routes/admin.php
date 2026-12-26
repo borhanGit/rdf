@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MoneyController;
 use App\Http\Controllers\Admin\MonthlyClosingController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -58,6 +59,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/products/{product}/media/{media}', [AdminProductController::class, 'deleteMedia'])->name('products.media.delete');
 
     Route::resource('categories', CategoryController::class)->except('show')->names('categories');
+
+    // Centralized Media Gallery
+    Route::prefix('media')->name('media.')->group(function () {
+        Route::get('/', [MediaController::class, 'index'])->name('index');
+        Route::get('/browse', [MediaController::class, 'browse'])->name('browse');
+        Route::post('/upload', [MediaController::class, 'upload'])->name('upload');
+        Route::delete('/{media}', [MediaController::class, 'destroy'])->name('destroy');
+    });
 
     Route::get('/attributes', [AttributeController::class, 'index'])->name('attributes.index');
     Route::post('/attributes', [AttributeController::class, 'store'])->name('attributes.store');

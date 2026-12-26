@@ -77,30 +77,85 @@
                         Store Profile
                     </h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
+                        <div x-data="{ selectedMediaId: '', selectedPreview: '' }">
                             <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Store Logo</label>
-                            <input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                                class="w-full text-sm text-neutral-600 dark:text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:file:bg-slate-700 dark:file:text-slate-300 dark:hover:file:bg-slate-600">
+                            <input type="hidden" name="logo_media_id" :value="selectedMediaId">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button"
+                                    @click="window.openMediaPicker({ onSelect: (item) => { selectedMediaId = item.id; selectedPreview = item.thumb_url; } })"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Select from Media
+                                </button>
+                                <p class="text-[11px] text-orange-500 font-medium">Recommended: 200 x 60 px (PNG/SVG with transparent background)</p>
+                            </div>
                             @error('logo')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
-                            <p class="text-[11px] text-orange-500 font-medium mt-1">Recommended: 200 x 60 px (PNG/SVG with transparent background)</p>
-                            @if ($settings['site_logo'])
+                            <template x-if="selectedPreview">
                                 <div class="mt-3 flex items-center gap-3">
+                                    <img :src="selectedPreview" alt="Selected logo" class="w-14 h-14 rounded-xl object-contain border border-orange-300 bg-white p-1">
+                                    <p class="text-xs text-orange-600 font-medium">Selected from Media Library (save to apply).</p>
+                                </div>
+                            </template>
+                            @if ($settings['site_logo'])
+                                <div class="mt-3 flex items-center gap-3" x-show="!selectedPreview">
                                     <img src="{{ asset('storage/' . $settings['site_logo']) }}" alt="Logo preview" class="w-14 h-14 rounded-xl object-contain border border-neutral-200 dark:border-slate-700 bg-white p-1">
-                                    <p class="text-xs text-neutral-500 dark:text-slate-400">Current logo. Uploading a new one replaces it.</p>
+                                    <p class="text-xs text-neutral-500 dark:text-slate-400">Current logo.</p>
                                 </div>
                             @endif
                         </div>
-                        <div>
+                        <div x-data="{ selectedMediaId: '', selectedPreview: '' }">
                             <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Site Icon (Favicon)</label>
-                            <input type="file" name="favicon" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/x-icon"
-                                class="w-full text-sm text-neutral-600 dark:text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:file:bg-slate-700 dark:file:text-slate-300 dark:hover:file:bg-slate-600">
+                            <input type="hidden" name="favicon_media_id" :value="selectedMediaId">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button"
+                                    @click="window.openMediaPicker({ onSelect: (item) => { selectedMediaId = item.id; selectedPreview = item.thumb_url; } })"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Select from Media
+                                </button>
+                                <p class="text-[11px] text-orange-500 font-medium">Recommended: 32 x 32 px or 192 x 192 px (square, PNG/ICO)</p>
+                            </div>
                             @error('favicon')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
-                            <p class="text-[11px] text-orange-500 font-medium mt-1">Recommended: 32 x 32 px or 192 x 192 px (square, PNG/ICO)</p>
-                            @if ($settings['site_icon'])
+                            <template x-if="selectedPreview">
                                 <div class="mt-3 flex items-center gap-3">
-                                    <img src="{{ asset('storage/' . $settings['site_icon']) }}" alt="Favicon preview" class="w-10 h-10 rounded-lg object-contain border border-neutral-200 dark:border-slate-700 bg-white p-1">
-                                    <p class="text-xs text-neutral-500 dark:text-slate-400">Current icon. Uploading a new one replaces it.</p>
+                                    <img :src="selectedPreview" alt="Selected favicon" class="w-10 h-10 rounded-lg object-contain border border-orange-300 bg-white p-1">
+                                    <p class="text-xs text-orange-600 font-medium">Selected from Media Library (save to apply).</p>
                                 </div>
+                            </template>
+                            @if ($settings['site_icon'])
+                                <div class="mt-3 flex items-center gap-3" x-show="!selectedPreview">
+                                    <img src="{{ asset('storage/' . $settings['site_icon']) }}" alt="Favicon preview" class="w-10 h-10 rounded-lg object-contain border border-neutral-200 dark:border-slate-700 bg-white p-1">
+                                    <p class="text-xs text-neutral-500 dark:text-slate-400">Current icon.</p>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="md:col-span-2" x-data="{ selectedMediaId: '', selectedPreview: '', removeLogo: false }">
+                            <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Footer Logo <span class="normal-case font-normal text-slate-400">(optional — falls back to Store Logo if empty)</span></label>
+                            <input type="hidden" name="footer_logo_media_id" :value="selectedMediaId">
+                            <input type="hidden" name="remove_footer_logo" :value="removeLogo ? '1' : '0'">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button type="button"
+                                    @click="window.openMediaPicker({ onSelect: (item) => { selectedMediaId = item.id; selectedPreview = item.thumb_url; removeLogo = false; } })"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Select from Media
+                                </button>
+                                <p class="text-[11px] text-orange-500 font-medium">Recommended: 200 x 60 px (PNG/SVG/WebP with transparent background)</p>
+                            </div>
+                            @error('footer_logo')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                            <template x-if="selectedPreview">
+                                <div class="mt-3 flex items-center gap-3">
+                                    <img :src="selectedPreview" alt="Selected footer logo" class="w-14 h-14 rounded-xl object-contain border border-orange-300 bg-white p-1">
+                                    <p class="text-xs text-orange-600 font-medium">Selected from Media Library (save to apply).</p>
+                                </div>
+                            </template>
+                            @if ($settings['footer_logo'])
+                                <div class="mt-3 flex items-center gap-3" x-show="!selectedPreview && !removeLogo">
+                                    <img src="{{ asset('storage/' . $settings['footer_logo']) }}" alt="Footer logo preview" class="w-14 h-14 rounded-xl object-contain border border-neutral-200 dark:border-slate-700 bg-white p-1">
+                                    <p class="text-xs text-neutral-500 dark:text-slate-400">Current footer logo.</p>
+                                    <button type="button" @click="removeLogo = true; selectedMediaId = ''" class="text-xs font-semibold text-red-500 hover:underline">Remove</button>
+                                </div>
+                                <p x-show="removeLogo" x-cloak class="mt-2 text-xs font-medium text-red-500">Footer logo will be removed when you save.</p>
                             @endif
                         </div>
                         <div>
@@ -727,15 +782,21 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Image</label>
-                                <div class="flex items-center gap-3">
-                                    <img x-show="draft.preview" :src="draft.preview" class="w-20 h-14 object-cover rounded-lg border border-neutral-200 dark:border-slate-700">
-                                    <span x-show="!draft.preview" class="text-xs text-slate-400">No image uploaded yet.</span>
+                                <input type="hidden" name="image_media_id" :value="draft.media_id">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <img x-show="draft.preview" :src="draft.preview" class="w-24 h-16 object-cover rounded-xl border border-neutral-200 dark:border-slate-700">
+                                    <span x-show="!draft.preview" class="text-xs text-slate-400">No image selected yet.</span>
                                 </div>
-                                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" @change="previewImage($event)" :required="!editingId"
-                                    class="mt-3 w-full text-sm text-neutral-600 dark:text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:file:bg-slate-700 dark:file:text-slate-300 dark:hover:file:bg-slate-600">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button type="button"
+                                        @click="window.openMediaPicker({ onSelect: (item) => { draft.media_id = item.id; draft.preview = item.url; } })"
+                                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        Select from Media
+                                    </button>
+                                    <p class="text-[11px] text-orange-500 font-semibold">Required: 1920 x 800 px (2.4:1 ratio, WebP/JPG).</p>
+                                </div>
                                 @error('image')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
-                                <p class="text-[11px] text-orange-500 font-semibold mt-1">Required: 1920 x 800 px (2.4:1 ratio, WebP/JPG). Smaller images will appear blurry.</p>
-                                <p class="text-xs text-slate-400 mt-1 dark:text-slate-500" x-show="editingId">Leave empty to keep the current image.</p>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Redirect URL</label>
@@ -788,12 +849,24 @@
                                     </div>
                                 @endif
 
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Banner Image {{ $todaysDealBanner ? '(leave empty to keep current)' : '' }}</label>
-                                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp"
-                                        class="w-full text-sm text-neutral-600 dark:text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 dark:file:bg-slate-700 dark:file:text-slate-300 dark:hover:file:bg-slate-600">
+                                <div x-data="{ selectedMediaId: '', selectedPreview: '' }">
+                                    <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Banner Image</label>
+                                    <input type="hidden" name="image_media_id" :value="selectedMediaId">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <button type="button"
+                                            @click="window.openMediaPicker({ onSelect: (item) => { selectedMediaId = item.id; selectedPreview = item.url; } })"
+                                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/50 dark:bg-orange-900/10 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-100/70 dark:hover:bg-orange-900/25 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                            Select from Media
+                                        </button>
+                                        <p class="text-[11px] text-orange-500 font-medium">Recommended: 1200 x 400 px (landscape, WebP/JPG)</p>
+                                    </div>
+                                    <template x-if="selectedPreview">
+                                        <div class="mt-3 rounded-xl overflow-hidden border border-orange-300">
+                                            <img :src="selectedPreview" alt="Selected deal banner" class="w-full h-36 object-cover">
+                                        </div>
+                                    </template>
                                     @error('image')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
-                                    <p class="text-[11px] text-orange-500 font-medium mt-1">Recommended: 1200 x 400 px (landscape, WebP/JPG)</p>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Redirect URL (optional)</label>
@@ -1243,23 +1316,24 @@
             editingId: null,
             formAction: '',
             formMethod: 'POST',
-            draft: { name: '', url: '', preview: '' },
+            draft: { name: '', url: '', preview: '', media_id: '' },
             openAdd() {
                 this.editingId = null;
                 this.formAction = "{{ route('admin.settings.banners.store') }}";
                 this.formMethod = 'POST';
-                this.draft = { name: '', url: '', preview: '' };
+                this.draft = { name: '', url: '', preview: '', media_id: '' };
                 this.modalOpen = true;
             },
             editBanner(banner) {
                 this.editingId = banner.id;
                 this.formAction = "{{ url('admin/settings/banners') }}/" + banner.id;
                 this.formMethod = 'PUT';
-                this.draft = { name: banner.name || '', url: banner.url || '', preview: banner.preview || '' };
+                this.draft = { name: banner.name || '', url: banner.url || '', preview: banner.preview || '', media_id: '' };
                 this.modalOpen = true;
             },
             previewImage(e) {
                 if (e.target.files && e.target.files[0]) {
+                    this.draft.media_id = '';
                     this.draft.preview = URL.createObjectURL(e.target.files[0]);
                 }
             }
