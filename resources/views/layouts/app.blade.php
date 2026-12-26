@@ -16,6 +16,7 @@
     @php
         $frontendBgColor = setting('frontend_bg_color', '#fbf7f0');
         $frontendTextColor = setting('frontend_text_color', '#0f3329');
+        $navbarBgColor = setting('navbar_bg_color', '#0b2620');
         $primaryBrandColor = setting('primary_brand_color', '#E60000');
         $buttonHoverColor = setting('button_hover_color', '#B80000');
         $secondaryCardBg = setting('secondary_card_bg', '#F2EFE9');
@@ -24,6 +25,7 @@
         :root {
             --color-surface: {{ $frontendBgColor }};
             --color-charcoal: {{ $frontendTextColor }};
+            --navbar-bg-color: {{ $navbarBgColor }};
             --primary-brand-color: {{ $primaryBrandColor }};
             --button-hover-color: {{ $buttonHoverColor }};
             --secondary-card-bg: {{ $secondaryCardBg }};
@@ -55,6 +57,36 @@
         }
         .card-secondary-bg {
             background-color: var(--secondary-card-bg) !important;
+        }
+        .nav-link-brand:hover {
+            color: var(--button-hover-color) !important;
+        }
+        .nav-link-brand.is-active {
+            color: var(--primary-brand-color) !important;
+        }
+        .stat-card {
+            background-color: var(--navbar-bg-color) !important;
+            border-color: color-mix(in srgb, var(--color-charcoal) 12%, transparent);
+            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            border-color: var(--primary-brand-color) !important;
+        }
+        .stat-card-icon {
+            background-color: color-mix(in srgb, var(--primary-brand-color) 10%, transparent) !important;
+            color: var(--primary-brand-color) !important;
+        }
+        .stat-card-count {
+            color: var(--primary-brand-color) !important;
+        }
+        .stat-card-label {
+            color: var(--color-charcoal) !important;
+            opacity: 0.75;
+        }
+        .trust-chip {
+            background-color: var(--navbar-bg-color) !important;
+            color: var(--color-charcoal) !important;
+            border-color: color-mix(in srgb, var(--color-charcoal) 15%, transparent) !important;
         }
     </style>
 </head>
