@@ -41,6 +41,7 @@
                             'sms' => ['label' => 'SMS Reminders', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
                             'slider' => ['label' => 'Homepage', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
                             'chat' => ['label' => 'Chat', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+                            'reels' => ['label' => 'Facebook Reels', 'icon' => 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'],
                             'help' => ['label' => 'Help & Support', 'icon' => 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
                         ];
 
@@ -1182,6 +1183,81 @@
                     <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 transition-all">Save Chat Settings</button>
                 </div>
             </form>
+            @endcan
+
+            {{-- Facebook Reels Integration --}}
+            @can('update_settings')
+            <div x-show="activeTab === 'reels'" x-cloak class="space-y-6"
+                x-data="{ reelsEnabled: {{ old('enable_fb_reels', $settings['enable_fb_reels']) ? 'true' : 'false' }}, showToken: false }">
+                <form method="POST" action="{{ route('admin.settings.fb-reels.update') }}">
+                    @csrf
+                    <div class="bg-white dark:bg-[#1C2434] rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 p-6 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </span>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-800 dark:text-white">Facebook Reels Integration</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Auto-sync reels &amp; videos from your Facebook Page (cached for 6 hours).</p>
+                                </div>
+                            </div>
+
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="hidden" name="enable_fb_reels" value="0">
+                                <input type="checkbox" name="enable_fb_reels" value="1" x-model="reelsEnabled" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500/30 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Facebook Page ID</label>
+                                <input type="text" name="fb_page_id" value="{{ old('fb_page_id', $settings['fb_page_id']) }}" maxlength="100" placeholder="e.g. 102938475612345"
+                                    class="w-full px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                @error('fb_page_id')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Reels Display Limit</label>
+                                <input type="number" name="fb_reels_limit" value="{{ old('fb_reels_limit', $settings['fb_reels_limit']) }}" min="1" max="24"
+                                    class="w-full px-4 py-2.5 text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                @error('fb_reels_limit')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold uppercase tracking-widest mb-2 text-slate-500 dark:text-slate-400">Page Access Token</label>
+                                <div class="relative">
+                                    <input :type="showToken ? 'text' : 'password'" name="fb_page_access_token" value="{{ old('fb_page_access_token', $settings['fb_page_access_token']) }}" maxlength="1000" placeholder="EAABsbCS1iHgBA..."
+                                        class="w-full pl-4 pr-20 py-2.5 text-sm font-mono border border-slate-200 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition">
+                                    <button type="button" @click="showToken = !showToken"
+                                        class="absolute inset-y-0 right-3 text-xs font-semibold text-slate-500 hover:text-orange-600">
+                                        <span x-text="showToken ? 'Hide' : 'Show'"></span>
+                                    </button>
+                                </div>
+                                @error('fb_page_access_token')<p class="mt-1.5 text-xs font-medium text-red-500" role="alert">{{ $message }}</p>@enderror
+                                <p class="text-[11px] text-slate-400 mt-1.5">Recommended: Use a Never-Expiring System User / Page Access Token with <code>pages_read_engagement</code> permission.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-700/50">
+                            <button type="submit" form="sync-fb-reels-form"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Sync / Clear Cache
+                            </button>
+
+                            <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 transition-all">
+                                Save Reels Settings
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <form id="sync-fb-reels-form" method="POST" action="{{ route('admin.settings.fb-reels.sync') }}" class="hidden">
+                    @csrf
+                </form>
+            </div>
             @endcan
 
             {{-- Help & Support --}}

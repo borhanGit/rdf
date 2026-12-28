@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\TestSmsRequest;
 use App\Http\Requests\Admin\UpdateBannerRequest;
 use App\Http\Requests\Admin\UpdateBrandingRequest;
 use App\Http\Requests\Admin\UpdateChatRequest;
+use App\Http\Requests\Admin\UpdateFacebookReelsRequest;
 use App\Http\Requests\Admin\UpdateFreeDeliveryRequest;
 use App\Http\Requests\Admin\UpdateHelpSupportRequest;
 use App\Http\Requests\Admin\UpdatePaymentMethodsRequest;
@@ -18,6 +19,7 @@ use App\Http\Requests\Admin\UpdateStripeRequest;
 use App\Http\Requests\Admin\UpdateThemeColorsRequest;
 use App\Http\Requests\Admin\UpdateTodaysDealBannerRequest;
 use App\Models\Setting;
+use App\Services\FacebookReelsService;
 use App\Services\SettingService;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Cache;
@@ -28,7 +30,7 @@ class SettingController extends Controller
     public function __construct()
     {
         $this->middleware(['permission:view_settings'])->only(['index']);
-        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateChat', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
+        $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateChat', 'updateFacebookReels', 'syncFacebookReels', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
     }
 
     public function clearHomepageCache()
@@ -90,6 +92,10 @@ class SettingController extends Controller
                 'whatsapp_message' => Setting::get('whatsapp_message', ''),
                 'messenger_chat_enabled' => (bool) filter_var(Setting::get('messenger_chat_enabled', false), FILTER_VALIDATE_BOOLEAN),
                 'messenger_username' => Setting::get('messenger_username', ''),
+                'enable_fb_reels' => (bool) filter_var(Setting::get('enable_fb_reels', false), FILTER_VALIDATE_BOOLEAN),
+                'fb_page_id' => Setting::get('fb_page_id', ''),
+                'fb_page_access_token' => Setting::get('fb_page_access_token', ''),
+                'fb_reels_limit' => (int) Setting::get('fb_reels_limit', 6),
                 'help_faqs' => app(SettingService::class)->getHelpFaqs(),
                 'sms_enabled' => (bool) filter_var(Setting::get('sms_enabled'), FILTER_VALIDATE_BOOLEAN),
                 'sms_first_reminder_days' => (int) Setting::get('sms_first_reminder_days', 7),
@@ -333,5 +339,46 @@ class SettingController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'chat'])
             ->with('success', 'Chat settings saved.');
+    }
+
+    /**
+     * Save the Facebook Reels Integration settings.
+     */
+    public function updateFacebookReels(UpdateFacebookReelsRequest $request, FacebookReelsService $reelsService)
+    {
+        $data = $request->validated();
+
+        $reelsService->clearCache();
+
+        Setting::set('enable_fb_reels', ! empty($data['enable_fb_reels']) ? '1' : '0');
+        Setting::set('fb_page_id', trim((string) ($data['fb_page_id'] ?? '')));
+        Setting::set('fb_page_access_token', trim((string) ($data['fb_page_access_token'] ?? '')));
+        Setting::set('fb_reels_limit', (string) ($data['fb_reels_limit'] ?? 6));
+
+        return redirect()->route('admin.settings.index', ['tab' => 'reels'])
+            ->with('success', 'Facebook Reels settings saved.');
+    }
+
+    /**
+     * Clear the cached reels and immediately sync from Facebook Graph API.
+     */
+    public function syncFacebookReels(FacebookReelsService $reelsService)
+    {
+        if (! $reelsService->isEnabled()) {
+            $reelsService->clearCache();
+
+            return redirect()->route('admin.settings.index', ['tab' => 'reels'])
+                ->with('success', 'Facebook Reels cache cleared.');
+        }
+
+        $reels = $reelsService->syncNow();
+
+        if ($reels === []) {
+            return redirect()->route('admin.settings.index', ['tab' => 'reels'])
+                ->withErrors(['fb_reels' => 'Cache cleared, but no reels were returned. Verify your Page ID, Access Token, and permissions.']);
+        }
+
+        return redirect()->route('admin.settings.index', ['tab' => 'reels'])
+            ->with('success', count($reels).' Facebook reel(s) synced successfully.');
     }
 }
