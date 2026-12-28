@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Observers\CategoryObserver;
 use App\Observers\ProductObserver;
+use App\Services\FacebookReelsService;
 use App\Services\SettingService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         // its required data here so both routes render without duplication.
         View::composer('partials.storefront-home', function ($view) {
             $data = $this->getHomepageData();
+            $data['fbReels'] = app(FacebookReelsService::class)->getReels();
             $view->with($data);
         });
     }

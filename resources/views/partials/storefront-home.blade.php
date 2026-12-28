@@ -273,6 +273,66 @@
     </section>
 @endforeach
 
+{{-- ═══ 7.5 WATCH OUR LATEST REELS (Facebook Reels Auto-Sync) ═══ --}}
+@if (! empty($fbReels))
+<section class="max-w-[1800px] mx-auto px-4 pt-16 sm:pt-20"
+    x-data="{ activeReel: null }"
+    @keydown.escape.window="activeReel = null">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
+        <div>
+            <p class="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-brand mb-2">
+                <span class="w-6 h-0.5 rounded-full badge-brand" aria-hidden="true"></span> Video Showcase
+            </p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 text-balance">Watch Our Latest Reels</h2>
+            <p class="text-base text-neutral-500 mt-2">See our latest products &amp; craftsmanship in action</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-reveal>
+        @foreach ($fbReels as $reel)
+            <button type="button"
+                @click="activeReel = {{ json_encode($reel, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) }}"
+                class="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-neutral-900 shadow-brand hover:shadow-brand-hover hover:-translate-y-1 transition-all duration-300 text-left focus:outline-none">
+                <img src="{{ $reel['thumbnail'] }}" alt="{{ $reel['description'] ?: 'Facebook Reel' }}" loading="lazy"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+
+                {{-- Brand Play Button --}}
+                <span class="btn-brand absolute inset-0 m-auto w-12 h-12 rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+
+                @if (! empty($reel['description']))
+                    <p class="absolute bottom-3 left-3 right-3 text-xs font-medium text-white line-clamp-2 leading-snug">
+                        {{ $reel['description'] }}
+                    </p>
+                @endif
+            </button>
+        @endforeach
+    </div>
+
+    {{-- Popup Video Modal (iframe mounts only when clicked) --}}
+    <div x-show="activeReel" x-cloak
+        class="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+        @click="activeReel = null">
+        <div @click.stop class="relative w-full max-w-sm bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+            <button type="button" @click="activeReel = null" aria-label="Close video"
+                class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/70 text-white hover:bg-black flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div class="aspect-[9/16] w-full bg-black">
+                <template x-if="activeReel">
+                    <iframe :src="activeReel.embed_url"
+                        class="w-full h-full border-0"
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowfullscreen="true"></iframe>
+                </template>
+            </div>
+        </div>
+    </div>
+</section>
+@endif
+
 {{-- ═══ 8. WHY SHOP WITH US (trust band) ═══ --}}
 <section class="max-w-[1800px] mx-auto px-4 pt-16 sm:pt-20" data-reveal>
     <div class="card-secondary-bg border border-neutral-100 rounded-3xl shadow-brand grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100 overflow-hidden">

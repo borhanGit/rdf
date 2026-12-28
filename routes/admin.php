@@ -149,6 +149,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/settings/social-media', [SettingController::class, 'updateSocialMedia'])->name('settings.social-media.update');
     Route::post('/settings/theme-colors', [SettingController::class, 'updateThemeColors'])->name('settings.theme-colors.update');
     Route::post('/settings/chat', [SettingController::class, 'updateChat'])->name('settings.chat.update');
+    Route::post('/settings/facebook-reels', [SettingController::class, 'updateFacebookReels'])->name('settings.fb-reels.update');
+    Route::post('/settings/facebook-reels/sync', [SettingController::class, 'syncFacebookReels'])->name('settings.fb-reels.sync');
     Route::post('/settings/help-faq', [SettingController::class, 'updateHelpFaqs'])->name('settings.help-faq.update');
     Route::post('/settings/clear-homepage-cache', [SettingController::class, 'clearHomepageCache'])->name('settings.clear-homepage-cache');
 
