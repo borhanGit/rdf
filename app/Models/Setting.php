@@ -30,7 +30,8 @@ class Setting extends Model implements HasMedia
         // per HTTP request and per test (a new app instance is booted each
         // time); Setting::set() keeps it in sync after writes.
         if (! $memo->offsetExists('*loaded')) {
-            foreach (static::query()->pluck('value', 'key') as $settingKey => $value) {
+            $all = Cache::remember('all_settings', 3600, fn () => static::query()->pluck('value', 'key')->all());
+            foreach ($all as $settingKey => $value) {
                 $memo->offsetSet((string) $settingKey, $value);
             }
             $memo->offsetSet('*loaded', true);
@@ -51,6 +52,7 @@ class Setting extends Model implements HasMedia
         // The homepage payload (hero slides, banners, etc.) is built from
         // settings and cached under homepage_v2 — drop it so a saved slider
         // or banner change shows up immediately instead of after 15 minutes.
+        Cache::forget('all_settings');
         Cache::forget('homepage_v2');
     }
 

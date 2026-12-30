@@ -426,6 +426,18 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-5">
+                    <!-- Clear Frontend Cache Button -->
+                    @can('update_settings')
+                    <form method="POST" action="{{ route('admin.settings.clear-homepage-cache') }}" class="inline">
+                        @csrf
+                        <button type="submit" title="Clear Frontend Cache"
+                            class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 transition-all duration-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700">
+                            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span class="hidden md:inline">Clear Cache</span>
+                        </button>
+                    </form>
+                    @endcan
+
                     <!-- Quick Sell Button -->
                     @can('view_pos')
                     <a href="{{ route('admin.quick-sell.index') }}" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:from-emerald-600 hover:to-emerald-700 transition-all duration-200">
