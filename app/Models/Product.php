@@ -150,12 +150,16 @@ class Product extends Model implements HasMedia
         $this->addMediaConversion('thumb')
             ->width(300)
             ->height(300)
-            ->sharpen(10);
+            ->format('webp')
+            ->sharpen(10)
+            ->nonQueued();
 
         $this->addMediaConversion('medium')
             ->width(700)
             ->height(700)
-            ->sharpen(10);
+            ->format('webp')
+            ->sharpen(10)
+            ->nonQueued();
     }
 
     public function getImageAttribute(): ?string

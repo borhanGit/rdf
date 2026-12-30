@@ -22,6 +22,7 @@ use App\Models\Setting;
 use App\Services\FacebookReelsService;
 use App\Services\SettingService;
 use App\Services\SmsService;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Spatie\Permission\Models\Role;
 
@@ -33,11 +34,15 @@ class SettingController extends Controller
         $this->middleware(['permission:update_settings'])->only(['updateBranding', 'updatePayments', 'updateStripe', 'updateSslcommerz', 'updateFreeDelivery', 'updateStarCustomer', 'updateHelpFaqs', 'storeBanner', 'updateBanner', 'deleteBanner', 'updateTodaysDealBanner', 'deleteTodaysDealBanner', 'updateSocialMedia', 'updateThemeColors', 'updateChat', 'updateFacebookReels', 'syncFacebookReels', 'updateSms', 'testSms', 'refreshSmsBalance', 'clearHomepageCache']);
     }
 
-    public function clearHomepageCache()
+    public function clearHomepageCache(FacebookReelsService $reelsService)
     {
+        Cache::forget('all_settings');
         Cache::forget('homepage_v2');
+        Cache::forget('nav_categories');
+        $reelsService->clearCache();
+        Artisan::call('view:clear');
 
-        return back()->with('success', 'Homepage cache cleared.');
+        return back()->with('success', 'All frontend caches cleared.');
     }
 
     public function index()

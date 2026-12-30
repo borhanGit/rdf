@@ -53,7 +53,10 @@
                     class="absolute inset-0"
                     :class="slide.image ? 'bg-neutral-900' : slide.background">
                     <template x-if="slide.image">
-                        <img :src="slide.image" :alt="slide.name" class="absolute inset-0 w-full h-full"
+                        <img :src="slide.image" :alt="slide.name"
+                            :fetchpriority="i === 0 ? 'high' : 'auto'"
+                            decoding="async"
+                            class="absolute inset-0 w-full h-full"
                             :class="i === active ? 'svs-ken-burns' : ''">
                     </template>
                     <div class="absolute inset-0"
